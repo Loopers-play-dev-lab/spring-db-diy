@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.diy"
@@ -31,6 +32,17 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+spotless {
+    java {
+        // 버전을 고정해야 포매터 업그레이드가 의도치 않은 대량 diff를 만들지 않는다
+        palantirJavaFormat("2.103.0")
+        formatAnnotations()
+    }
+    kotlinGradle {
+        ktlint()
+    }
 }
 
 tasks.register<JavaExec>("run") {
