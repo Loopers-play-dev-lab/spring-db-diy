@@ -26,7 +26,7 @@ public class JdbcConnection {
         conn.close();
     }
 
-    private static Connection getConnection() throws SQLException {
+    public static Connection getConnection() throws SQLException {
         final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
         final String username = "sa";
         final String password = "";
