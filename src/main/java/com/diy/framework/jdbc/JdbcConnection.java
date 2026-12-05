@@ -2,12 +2,13 @@ package com.diy.framework.jdbc;
 
 import java.sql.*;
 
+import static com.diy.framework.jdbc.SimpleConnectionPool.getConnection;
+
 public class JdbcConnection {
 
-    public static DataSource dataSource = new DataSourceImpl();
-
     public static void main(String[] args) throws SQLException {
-        Connection conn = dataSource.getConnection();
+        new SimpleConnectionPool(10);
+        Connection conn = getConnection();
 
         final String insertSql = "insert into member(member_id, money) values (?, ?)";
         PreparedStatement statement = conn.prepareStatement(insertSql);
@@ -25,6 +26,6 @@ public class JdbcConnection {
         }
         resultSet.close();
         statement.close();
-        conn.close();
+        SimpleConnectionPool.returnConnection(conn);
     }
 }
