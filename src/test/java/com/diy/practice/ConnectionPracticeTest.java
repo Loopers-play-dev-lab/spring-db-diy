@@ -5,22 +5,33 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-public class ConnectionPracticeTest {
+import com.diy.app.ConnectionConst;
 
-	private static class ConnectionConst {
-		private static final String H2_URL = "jdbc:h2:mem:practice;DB_CLOSE_DELAY=-1;INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
-		private static final String H2_USERNAME = "sa";
-		private static final String H2_PASSWORD = "";
-	}
+public class ConnectionPracticeTest {
 
 	private final String insertSql = "INSERT INTO member(member_id, money) values (?, ?)";
 	private final String memberId = "memberA";
 	private final String selectSql = "SELECT money FROM member WHERE member_id = ?";
 	private final int money = 10000;
+
+	@BeforeEach
+	void setUp() throws SQLException {
+		try (Connection connection = DriverManager.getConnection(
+			ConnectionConst.URL,
+			ConnectionConst.USERNAME,
+			ConnectionConst.PASSWORD
+		)) {
+			try (Statement statement = connection.createStatement()) {
+				statement.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+			}
+		}
+	}
 
 	@Test
 	@DisplayName("try - finally로만 처리")
@@ -32,9 +43,9 @@ public class ConnectionPracticeTest {
 
 		try {
 			connection = DriverManager.getConnection(
-				ConnectionConst.H2_URL,
-				ConnectionConst.H2_USERNAME,
-				ConnectionConst.H2_PASSWORD
+				ConnectionConst.URL,
+				ConnectionConst.USERNAME,
+				ConnectionConst.PASSWORD
 			);
 
 			insertPstmt = connection.prepareStatement(insertSql);
@@ -79,9 +90,9 @@ public class ConnectionPracticeTest {
 	@DisplayName("try with resources로 처리")
 	void insertAndFind_tryWithResources() throws SQLException {
 		try (Connection connection = DriverManager.getConnection(
-			ConnectionConst.H2_URL,
-			ConnectionConst.H2_USERNAME,
-			ConnectionConst.H2_PASSWORD
+			ConnectionConst.URL,
+			ConnectionConst.USERNAME,
+			ConnectionConst.PASSWORD
 		)) {
 			try (PreparedStatement insertPstmt = connection.prepareStatement(insertSql)) {
 				insertPstmt.setString(1, memberId);

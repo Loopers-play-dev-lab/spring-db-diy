@@ -1,5 +1,9 @@
 package com.diy.app;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
 import com.diy.framework.context.ApplicationContext;
 
 /**
@@ -8,10 +12,18 @@ import com.diy.framework.context.ApplicationContext;
  */
 public class DiyDbApplication {
 
-    public static void main(final String[] args) {
-        final ApplicationContext applicationContext = new ApplicationContext("com.diy");
-        applicationContext.initialize();
+	public static void main(final String[] args) throws SQLException {
+		final ApplicationContext applicationContext = new ApplicationContext("com.diy");
+		applicationContext.initialize();
 
-        System.out.println("컨테이너 초기화 완료");
-    }
+		System.out.println("컨테이너 초기화 완료");
+
+		try (Connection con = DriverManager.getConnection(
+			ConnectionConst.URL,
+			ConnectionConst.USERNAME,
+			ConnectionConst.PASSWORD
+		)) {
+			System.out.println("선택된 드라이버 클래스 : " + con.getClass());
+		}
+	}
 }
