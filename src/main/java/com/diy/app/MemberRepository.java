@@ -6,11 +6,22 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import com.diy.framework.jdbc.DataSource;
+
 public class MemberRepository {
-	public void save(final Connection con, final Member member) throws SQLException{
+
+	private final DataSource dataSource;
+
+	public MemberRepository(DataSource dataSource) {
+		this.dataSource = dataSource;
+	}
+
+	public void save(final Member member) throws SQLException{
 		final String sql = "insert into member(member_id, money) values(?,?)";
+		Connection con = null;
 		PreparedStatement preparedStatement = null;
 		try{
+			con = dataSource.getConnection();
 			preparedStatement = con.prepareStatement(sql);
 			preparedStatement.setString(1, member.getMemberId());
 			preparedStatement.setInt(2,member.getMoney());
@@ -23,27 +34,64 @@ public class MemberRepository {
 					e.printStackTrace();
 				}
 			}
+			if(con != null){
+				try{
+					con.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
 		}
 
 	}
 
-	public Member stateFindById(final Connection con, final String memberId) throws SQLException{
+	public Member stateFindById(final String memberId) throws SQLException{
 		final String sql = "select member_id, money from member where member_id = '" + memberId + "'";
 		Member member = null;
-		try (Statement statement = con.createStatement(); ResultSet resultSet = statement.executeQuery(sql)) {
-			if (resultSet.next()) {
-				member = new Member(resultSet.getString("member_id"), resultSet.getInt("money"));
+		Connection con = null;
+		Statement statement = null;
+		ResultSet resultSet = null;
+		try{
+			con = dataSource.getConnection();
+			statement = con.createStatement();
+			resultSet = statement.executeQuery(sql);
+			if(resultSet.next()){
+				member = new Member(resultSet.getString("member_id"),resultSet.getInt("money"));
 			}
 			return member;
+		}finally{
+			if(resultSet != null){
+				try{
+					resultSet.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
+			if(statement != null){
+				try{
+					statement.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
+			if(con != null){
+				try{
+					con.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
 		}
 
 	}
 
-	public Member findById(final Connection con,final String memberId) throws SQLException {
+	public Member findById(final String memberId) throws SQLException {
 		final String sql = "select member_id, money from member where member_id = ?";
+		Connection con = null;
 		PreparedStatement preparedStatement = null;
 		ResultSet resultSet = null;
 		try{
+			con = dataSource.getConnection();
 			preparedStatement = con.prepareStatement(sql);
 			preparedStatement.setString(1, memberId);
 			resultSet = preparedStatement.executeQuery();
@@ -66,14 +114,23 @@ public class MemberRepository {
 					e.printStackTrace();
 				}
 			}
+			if(con != null){
+				try{
+					con.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
 		}
 		return null;
 	}
 
-	public void update(final Connection con, final String memberId, final int money) throws SQLException {
+	public void update( final String memberId, final int money) throws SQLException {
 		final String sql = "update member set money = ? where member_id = ?";
+		Connection con = null;
 		PreparedStatement preparedStatement = null;
 		try{
+			con = dataSource.getConnection();
 			preparedStatement = con.prepareStatement(sql);
 			preparedStatement.setInt(1, money);
 			preparedStatement.setString(2, memberId);
@@ -86,13 +143,22 @@ public class MemberRepository {
 					e.printStackTrace();
 				}
 			}
+			if(con != null){
+				try{
+					con.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
 		}
 	}
 
-	public void delete(final Connection con, final String memberId) throws SQLException {
+	public void delete( final String memberId) throws SQLException {
 		final String sql = "delete from member where member_id = ?";
+		Connection con = null;
 		PreparedStatement preparedStatement = null;
 		try{
+			con = dataSource.getConnection();
 			preparedStatement = con.prepareStatement(sql);
 			preparedStatement.setString(1, memberId);
 			preparedStatement.executeUpdate();
@@ -100,6 +166,13 @@ public class MemberRepository {
 			if(preparedStatement != null){
 				try{
 					preparedStatement.close();
+				}catch(SQLException e){
+					e.printStackTrace();
+				}
+			}
+			if(con != null){
+				try{
+					con.close();
 				}catch(SQLException e){
 					e.printStackTrace();
 				}
