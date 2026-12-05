@@ -13,11 +13,10 @@ public class MemberRepository {
 
     con.createStatement().execute(sql);
     con.commit();
-    con.close();
   }
   public Member findById(Connection con, String memberId) throws SQLException {
     String sql = "select member_id, money from member where member_id = ?";
-    try (PreparedStatement pstmt = con.preparedStatement(sql)) {
+    try (PreparedStatement pstmt = con.prepareStatement(sql)) {
       pstmt.setString(1, memberId);
       try (ResultSet rs = pstmt.executeQuery()) {
         if(rs.next()) {
@@ -32,7 +31,7 @@ public class MemberRepository {
   }
   public void update(Connection con, String memberId, int money) throws SQLException {
     String sql = "update member set money = ? where member_id = ?";
-    try (PreparedStatement pstmt = con.preparedStatement(sql)) {
+    try (PreparedStatement pstmt = con.prepareStatement(sql)) {
       pstmt.setInt(1, money);
       pstmt.setString(2, memberId);
       pstmt.executeUpdate();
@@ -40,7 +39,7 @@ public class MemberRepository {
   }
   public void delete(Connection con, String memberId) throws SQLException {
     String sql = "delete from member where member_id = ?";
-    try (PreparedStatement pstmt = con.preparedStatement(sql)){
+    try (PreparedStatement pstmt = con.prepareStatement(sql)){
       pstmt.setString(1, memberId);
       pstmt.executeUpdate();
     }
