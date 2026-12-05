@@ -11,7 +11,6 @@ import java.sql.Statement;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -64,7 +63,6 @@ class MemberRepositoryTest {
 		}
 
 		@Test
-		@Disabled("Statement 방식에서는 실패")
 		@DisplayName("memberId에 SQL을 넣어 저장하는 경우 넣은 문자 그대로 저장된다")
 		void saveSqlInjectionTest() throws SQLException {
 			final Member want = new Member("hacker', 99999) --", 100);
@@ -101,7 +99,6 @@ class MemberRepositoryTest {
 		}
 
 		@Test
-		@Disabled("Statement 방식에서는 실패")
 		@DisplayName("memberId에 항상 true인 조건을 넣어 조회하는 경우 빈 Optional 객체가 반환된다")
 		void findByIdSqlInjectionTest() throws SQLException {
 			memberRepository.save(getConnection(), new Member("memberA", 10000));
@@ -151,7 +148,6 @@ class MemberRepositoryTest {
 		}
 
 		@Test
-		@Disabled("Statement 방식에서는 실패")
 		@DisplayName("memberId에 항상 true인 조건을 넣어 수정하는 경우 false가 반환되고 기존 회원의 금액은 유지된다")
 		void updateSqlInjectionTest() throws SQLException {
 			final Member want = new Member("memberA", 10000);
@@ -205,7 +201,6 @@ class MemberRepositoryTest {
 		}
 
 		@Test
-		@Disabled("Statement 방식에서는 실패")
 		@DisplayName("memberId에 항상 true인 조건을 넣어 삭제하는 경우 false가 반환되고 기존 회원은 유지된다")
 		void deleteSqlInjectionTest() throws SQLException {
 			final Member want = new Member("memberA", 10000);
