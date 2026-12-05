@@ -6,12 +6,12 @@ import org.slf4j.LoggerFactory;
 import javax.annotation.Nonnull;
 import java.sql.*;
 
-import static com.diy.framework.jdbc.JdbcConnection.getConnection;
-
 public class CRUDJdbc {
 
+    public static DataSource dataSource = new DataSourceImpl();
+
     public static void main(String[] args) throws SQLException {
-        Connection conn = getConnection();
+        Connection conn = dataSource.getConnection();
         save(conn);
         findById(conn);
         update(conn);
