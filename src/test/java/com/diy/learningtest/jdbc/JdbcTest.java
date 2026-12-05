@@ -2,6 +2,7 @@ package com.diy.learningtest.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.diy.framework.jdbc.ConnectionProperties;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
