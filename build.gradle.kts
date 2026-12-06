@@ -20,7 +20,7 @@ dependencies {
     implementation("org.reflections:reflections:0.10.2")
 
     // 데이터베이스
-    implementation("com.h2database:h2:2.2.224")
+    testImplementation("com.h2database:h2:2.2.224")
     implementation("com.mysql:mysql-connector-j:8.4.0")
 
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
