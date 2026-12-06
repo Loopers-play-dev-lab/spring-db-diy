@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.diy.framework.jdbc.DriverManagerDataSource;
+
 class MemberRepositoryTest {
 	private static final String URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
 	private static final String USERNAME = "sa";
@@ -18,7 +20,9 @@ class MemberRepositoryTest {
 	private static final String INIT_URL = URL + ";INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
 	private Connection connection;
 
-	private final MemberRepository memberRepository = new MemberRepository();
+	private final MemberRepository memberRepository = new MemberRepository(
+		new DriverManagerDataSource(URL, USERNAME, PASSWORD)
+	);
 
 	@BeforeEach
 	void setUp() throws SQLException {
@@ -38,7 +42,7 @@ class MemberRepositoryTest {
 	}
 
 	@AfterEach
-	void tearDown() throws SQLException {
+	void tearDown(){
 		if(connection != null){
 			try{
 				connection.close();
@@ -52,22 +56,22 @@ class MemberRepositoryTest {
 	@Test
 	@DisplayName("save-find test")
 	void save() throws SQLException {
-		memberRepository.save(connection,new Member("memberA",10000));
-		Member foundMember = memberRepository.findById(connection,"memberA");
+		memberRepository.save(new Member("memberA",10000));
+		Member foundMember = memberRepository.findById("memberA");
 		assertThat(foundMember).isNotNull();
 		assertThat(foundMember.getMemberId()).isEqualTo("memberA");
 		assertThat(foundMember.getMoney()).isEqualTo(10000);
 
-		Member notFoundMember = memberRepository.findById(connection,"memberB");
+		Member notFoundMember = memberRepository.findById("memberB");
 		assertThat(notFoundMember).isNull();
 	}
 
 	@Test
 	@DisplayName("update test")
 	void update() throws SQLException {
-		memberRepository.save(connection,new Member("memberA",10000));
-		memberRepository.update(connection,"memberA",20000);
-		Member foundMember = memberRepository.findById(connection,"memberA");
+		memberRepository.save(new Member("memberA",10000));
+		memberRepository.update("memberA",20000);
+		Member foundMember = memberRepository.findById("memberA");
 		assertThat(foundMember).isNotNull();
 		assertThat(foundMember.getMemberId()).isEqualTo("memberA");
 		assertThat(foundMember.getMoney()).isEqualTo(20000);
@@ -76,17 +80,17 @@ class MemberRepositoryTest {
 	@Test
 	@DisplayName("delete test")
 	void delete() throws SQLException {
-		memberRepository.save(connection,new Member("memberA",10000));
-		memberRepository.delete(connection,"memberA");
-		Member foundMember = memberRepository.findById(connection,"memberA");
+		memberRepository.save(new Member("memberA",10000));
+		memberRepository.delete("memberA");
+		Member foundMember = memberRepository.findById("memberA");
 		assertThat(foundMember).isNull();
 	}
 
 	@Test
 	@DisplayName("findById test")
 	void findById() throws SQLException {
-		memberRepository.save(connection,new Member("member'A",10000));
-		Member foundMember = memberRepository.findById(connection,"member'A");
+		memberRepository.save(new Member("member'A",10000));
+		Member foundMember = memberRepository.findById("member'A");
 		assertThat(foundMember).isNotNull();
 		assertThat(foundMember.getMemberId()).isEqualTo("member'A");
 	}
@@ -94,7 +98,7 @@ class MemberRepositoryTest {
 	@Test
 	@DisplayName("stateFindById test-> SQLException")
 	void stateFindById() throws SQLException {
-		memberRepository.save(connection,new Member("member'A",10000));
-		assertThatThrownBy(()->memberRepository.stateFindById(connection,"member'A")).isInstanceOf(SQLException.class);
+		memberRepository.save(new Member("member'A",10000));
+		assertThatThrownBy(()->memberRepository.stateFindById("member'A")).isInstanceOf(SQLException.class);
 	}
 }
