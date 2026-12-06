@@ -1,5 +1,6 @@
 package com.diy.app;
 
+import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.DataSource;
 import java.sql.Connection;
@@ -8,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+@Component
 public class MemberRepository {
     private static final String INSERT_SQL = "insert into member (member_id, money) values (?, ?)";
     private static final String SELECT_BY_ID_SQL = "select member_id, money from member where member_id = ?";
