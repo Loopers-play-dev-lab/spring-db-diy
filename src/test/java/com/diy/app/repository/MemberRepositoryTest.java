@@ -1,6 +1,7 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,12 +20,18 @@ class MemberRepositoryTest {
 
     MemberRepository repository = new MemberRepository();
 //    MemberRepository2 repository = new MemberRepository2();
+    Connection con;
 
     @BeforeEach
     void setUp() throws SQLException {
-        Connection con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+        con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
         Statement stmt = con.createStatement();
         stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+    }
+
+    @AfterEach
+    void closeConnection() throws SQLException {
+        if (con != null) con.close();
     }
 
     @Test
@@ -33,30 +40,26 @@ class MemberRepositoryTest {
         Member member = new Member("memberA", 10000);
 
         // save
-        Member saveMember = repository.save(getConnection(), member);
+        Member saveMember = repository.save(con, member);
 
         assertThat(saveMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(saveMember.getMoney()).isEqualTo(member.getMoney());
 
         // read
-        Member readMember = repository.findByMemberId(getConnection(), member.getMemberId());
+        Member readMember = repository.findByMemberId(con, member.getMemberId());
         assertThat(readMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(readMember.getMoney()).isEqualTo(member.getMoney());
 
         // update (money: 10000 -> 5000)
-        repository.update(getConnection(), member.getMemberId(), 5000);
-        Member updateMember = repository.findByMemberId(getConnection(), member.getMemberId());
+        repository.update(con, member.getMemberId(), 5000);
+        Member updateMember = repository.findByMemberId(con, member.getMemberId());
         assertThat(updateMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(updateMember.getMoney()).isEqualTo(5000);
 
         // delete
-        repository.delete(getConnection(), member.getMemberId());
-        assertThatThrownBy(() -> repository.findByMemberId(getConnection(), member.getMemberId()))
+        repository.delete(con, member.getMemberId());
+        assertThatThrownBy(() -> repository.findByMemberId(con, member.getMemberId()))
                 .isInstanceOf(NoSuchElementException.class);
-    }
-
-    private Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
     }
 
 }

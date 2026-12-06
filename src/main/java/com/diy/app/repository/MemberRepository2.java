@@ -30,7 +30,6 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
-            con.close();
         }
     }
 
@@ -55,7 +54,6 @@ public class MemberRepository2 {
         } finally {
             if (rs != null) rs.close();
             if (pstmt != null) pstmt.close();
-            con.close();
         }
     }
 
@@ -74,7 +72,6 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
-            con.close();
         }
     }
 
@@ -92,7 +89,6 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
-            con.close();
         }
     }
 
