@@ -1,10 +1,11 @@
 package com.diy.practice.week1;
 
+import com.diy.app.DataSource;
+import com.diy.app.DriverManagerDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -14,9 +15,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ConnectionPracticeTest {
 
+    private final DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
+
     @BeforeEach
     void setUp() throws Exception {
-       try (Connection connection = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+        try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement()) {
             statement.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
         }
@@ -28,7 +31,7 @@ public class ConnectionPracticeTest {
         String memberId = "memberA";
         long money = 10_000;
 
-        try (Connection connection = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD)) {
+         try (Connection connection = dataSource.getConnection()) {
             // when
             try (PreparedStatement ps = connection.prepareStatement(
                     "insert into member(member_id, money) values (?, ?)")) {

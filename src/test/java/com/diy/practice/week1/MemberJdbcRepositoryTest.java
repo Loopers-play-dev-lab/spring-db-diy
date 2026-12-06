@@ -1,5 +1,7 @@
 package com.diy.practice.week1;
 
+import com.diy.app.DataSource;
+import com.diy.app.DriverManagerDataSource;
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -8,7 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.NoSuchElementException;
@@ -24,7 +25,8 @@ public class MemberJdbcRepositoryTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+        DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
+        con = dataSource.getConnection();
         try (Statement st = con.createStatement()) {
             st.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
         }
