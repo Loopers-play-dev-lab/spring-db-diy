@@ -1,68 +1,60 @@
 package com.diy.app.repository;
 
-import com.diy.app.ConnectionConst;
 import com.diy.app.Member;
+import com.diy.app.datasource.DataSource;
+import com.diy.framework.context.ApplicationContext;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.Statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {
-  private final MemberRepository repository = new MemberRepository();
+  private MemberRepository repository;
+  private DataSource dataSource;
+
+  @BeforeEach
+  void setUp() throws Exception {
+    ApplicationContext context = new ApplicationContext("com.diy.app");
+    context.initialize();
+    repository = context.getBean(MemberRepository.class);
+    dataSource = context.getBean(DataSource.class);
+
+    try (Connection con = dataSource.getConnection(); Statement stmt = con.createStatement()){
+      stmt.execute("drop table if exists member");
+      stmt.execute("""
+         create table member (
+              member_id varchar(20) primary key,
+              money int not null
+         )
+      """);
+    }
+  }
 
   @Test
   void saveAndfindById() throws Exception {
-    try (Connection con = newConnection()){
-      createMemberTable(con);
-      repository.save(con, new Member("memberA",10000));
+     repository.save(new Member("memberA",10000));
 
-      Member found = repository.findById(con, "memberA");
-      assertThat(found).isNotNull();
-      assertThat(found.getMemberId()).isEqualTo("memberA");
-      assertThat(found.getMoney()).isEqualTo(10000);
-    }
+     Member found = repository.findById("memberA");
+     assertThat(found).isNotNull();
+     assertThat(found.getMemberId()).isEqualTo("memberA");
+     assertThat(found.getMoney()).isEqualTo(10000);
   }
   @Test
   void update() throws Exception {
-    try (Connection con = newConnection()) {
-      createMemberTable(con);
-      repository.save(con, new Member("memberA",10000));
-      repository.update(con, "memberA", 20000);
+     repository.save(new Member("memberA",10000));
+     repository.update("memberA", 20000);
 
-      assertThat(repository.findById(con, "memberA").getMoney()).isEqualTo(20000);
-
-    }
+     assertThat(repository.findById("memberA").getMoney()).isEqualTo(20000);
   }
 
   @Test
   void delete() throws Exception {
-    try (Connection con = newConnection()) {
-      createMemberTable(con);
-      repository.save(con, new Member("memberA",10000));
-      repository.delete(con, "memberA");
-      assertThat(repository.findById(con, "memberA")).isNull();
-    }
+    repository.save(new Member("memberA",10000));
+    repository.delete("memberA");
+    assertThat(repository.findById("memberA")).isNull();
   }
-  private Connection newConnection() throws Exception {
-    return DriverManager.getConnection(
-      ConnectionConst.H2_URL,
-      ConnectionConst.H2_USERNAME,
-      ConnectionConst.H2_PASSWORD
-
-    );
-  }
-  private void createMemberTable(Connection con) throws Exception {
-    try (Statement statement = con.createStatement()) {
-      statement.execute("""
-         create table member (
-             member_id varchar(20) primary key,
-             money int not null
-         )
-      """);
-    }
-  } 
 
 }
