@@ -3,8 +3,10 @@ package com.diy.app;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 import com.diy.framework.context.ApplicationContext;
+import com.diy.framework.jdbc.DataSource;
 
 /**
  * 웹 서버 없이 컨테이너만 띄우는 실행 진입점.
@@ -16,18 +18,24 @@ public class DiyDbApplication {
         final ApplicationContext applicationContext = new ApplicationContext("com.diy");
         applicationContext.initialize();
 
-        final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
-        final String username = "sa";
-        final String password = "";
-
+        final DataSource dataSource = applicationContext.getBean(DataSource.class);
         Connection connection = null;
+        Statement statement = null;
         try {
-            connection = DriverManager.getConnection(url, username, password);
+            connection = dataSource.getConnection();
+            statement = connection.createStatement();
+            statement.execute("create table member (member_id varchar(20) primary key, money int not null default 0)");
         }finally {
-            if(connection != null){
+            if (statement != null) {
+                statement.close();
+            }
+            if (connection != null) {
                 connection.close();
             }
         }
-
+        final MemberRepository memberRepository = applicationContext.getBean(MemberRepository.class);
+        memberRepository.save(new Member("memberA",10000));
+        Member foundMember =  memberRepository.findById("memberA");
+        System.out.println("foundMember: " + foundMember);
     }
 }

@@ -6,8 +6,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataSource;
 
+@Component
 public class MemberRepository {
 
 	private final DataSource dataSource;
