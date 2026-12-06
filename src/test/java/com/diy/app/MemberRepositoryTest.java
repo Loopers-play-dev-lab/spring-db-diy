@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 
 class MemberRepositoryTest {
@@ -20,13 +21,12 @@ class MemberRepositoryTest {
 	private static final String INIT_URL = URL + ";INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
 	private Connection connection;
 
-	private final MemberRepository memberRepository = new MemberRepository(
-		new DriverManagerDataSource(URL, USERNAME, PASSWORD)
-	);
+	private MemberRepository memberRepository;
 
 	@BeforeEach
 	void setUp() throws SQLException {
 		Connection initConnection = null;
+		memberRepository = new MemberRepository(new ConnectionPool(new DriverManagerDataSource(URL,USERNAME,PASSWORD),2,100));
 		try{
 			initConnection = DriverManager.getConnection(INIT_URL, USERNAME, PASSWORD);
 		}finally{
