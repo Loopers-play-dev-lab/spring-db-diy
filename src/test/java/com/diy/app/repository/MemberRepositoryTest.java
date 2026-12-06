@@ -18,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class MemberRepositoryTest {
 
     MemberRepository repository = new MemberRepository();
+//    MemberRepository2 repository = new MemberRepository2();
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -57,6 +58,5 @@ class MemberRepositoryTest {
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
     }
-
 
 }

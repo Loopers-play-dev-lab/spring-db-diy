@@ -9,6 +9,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.NoSuchElementException;
 
+/**
+ * Statement 사용
+ * 객체를 먼저 만들고, 실행할 때 sql을 문자열로 넘김
+ * 파라미터는 문자열 이어 붙임
+ * 입력값이 sql 문법의 일부가 될 수 있어서 sql injection 취약
+ */
 @Slf4j
 public class MemberRepository {
 
@@ -90,16 +96,5 @@ public class MemberRepository {
             con.close();
         }
     }
-
-
-
-
-
-
-
-
-
-
-
 
 }
