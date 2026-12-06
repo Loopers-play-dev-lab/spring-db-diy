@@ -1,7 +1,6 @@
 package com.diy.app;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 import com.diy.framework.context.ApplicationContext;
@@ -18,11 +17,9 @@ public class DiyDbApplication {
 
 		System.out.println("컨테이너 초기화 완료");
 
-		try (Connection con = DriverManager.getConnection(
-			ConnectionConst.URL,
-			ConnectionConst.USERNAME,
-			ConnectionConst.PASSWORD
-		)) {
+		final DataSource dataSource = applicationContext.getBean(DataSource.class);
+
+		try (Connection con = dataSource.getConnection()) {
 			System.out.println("선택된 드라이버 클래스 : " + con.getClass());
 		}
 	}

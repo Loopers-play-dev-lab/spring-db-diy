@@ -6,12 +6,21 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
 
+import com.diy.framework.context.annotation.Component;
+
+@Component
 public class MemberRepository {
 
-	public void save(final Connection con, final Member member) throws SQLException {
+	private final DataSource dataSource;
+
+	public MemberRepository(final DataSource dataSource) {
+		this.dataSource = dataSource;
+	}
+
+	public void save(final Member member) throws SQLException {
 		final String sql = "insert into member(member_id, money) values (?, ?)";
 
-		try (con; PreparedStatement pstmt = con.prepareStatement(sql)) {
+		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = con.prepareStatement(sql)) {
 			pstmt.setString(1, member.getMemberId());
 			pstmt.setInt(2, member.getMoney());
 			pstmt.executeUpdate();
@@ -19,10 +28,10 @@ public class MemberRepository {
 		}
 	}
 
-	public Optional<Member> findById(final Connection con, final String memberId) throws SQLException {
+	public Optional<Member> findById(final String memberId) throws SQLException {
 		final String sql = "select member_id, money from member where member_id = ?";
 
-		try (con; PreparedStatement pstmt = con.prepareStatement(sql)) {
+		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = con.prepareStatement(sql)) {
 			pstmt.setString(1, memberId);
 
 			try (ResultSet rs = pstmt.executeQuery()) {
@@ -34,10 +43,10 @@ public class MemberRepository {
 		}
 	}
 
-	public boolean update(final Connection con, final Member member) throws SQLException {
+	public boolean update(final Member member) throws SQLException {
 		final String sql = "update member set money = ? where member_id = ?";
 
-		try (con; PreparedStatement pstmt = con.prepareStatement(sql)) {
+		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = con.prepareStatement(sql)) {
 			pstmt.setInt(1, member.getMoney());
 			pstmt.setString(2, member.getMemberId());
 			final int count = pstmt.executeUpdate();
@@ -46,10 +55,10 @@ public class MemberRepository {
 		}
 	}
 
-	public boolean delete(final Connection con, final Member member) throws SQLException {
+	public boolean delete(final Member member) throws SQLException {
 		final String sql = "delete from member where member_id = ?";
 
-		try (con; PreparedStatement pstmt = con.prepareStatement(sql)) {
+		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = con.prepareStatement(sql)) {
 			pstmt.setString(1, member.getMemberId());
 			final int count = pstmt.executeUpdate();
 			con.commit();
