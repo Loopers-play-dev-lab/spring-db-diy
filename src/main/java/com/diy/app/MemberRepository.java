@@ -1,6 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.jdbc.DataAccessException;
+import com.diy.framework.jdbc.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -13,8 +14,15 @@ public class MemberRepository {
     private static final String UPDATE_SQL = "update member set money = ? where member_id = ?";
     private static final String DELETE_SQL = "delete from member where member_id = ?";
 
-    public Member save(Connection connection, Member member) {
-        try (PreparedStatement ps = connection.prepareStatement(INSERT_SQL)) {
+    private final DataSource dataSource;
+
+    public MemberRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    public Member save(Member member) {
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement ps = conn.prepareStatement(INSERT_SQL)) {
             ps.setString(1, member.getMemberId());
             ps.setInt(2, member.getMoney());
             ps.executeUpdate();
@@ -25,8 +33,9 @@ public class MemberRepository {
         }
     }
 
-    public Optional<Member> findById(Connection connection, String memberId) {
-        try (PreparedStatement ps = connection.prepareStatement(SELECT_BY_ID_SQL)) {
+    public Optional<Member> findById(String memberId) {
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement ps = conn.prepareStatement(SELECT_BY_ID_SQL)) {
             ps.setString(1, memberId);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -40,8 +49,9 @@ public class MemberRepository {
         }
     }
 
-    public void update(Connection connection, Member member) {
-        try (PreparedStatement ps = connection.prepareStatement(UPDATE_SQL)) {
+    public void update(Member member) {
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement ps = conn.prepareStatement(UPDATE_SQL)) {
             ps.setInt(1, member.getMoney());
             ps.setString(2, member.getMemberId());
             if (ps.executeUpdate() == 0) {
@@ -52,8 +62,9 @@ public class MemberRepository {
         }
     }
 
-    public void delete(Connection connection, String memberId) {
-        try (PreparedStatement ps = connection.prepareStatement(DELETE_SQL)) {
+    public void delete(String memberId) {
+        try (Connection conn = dataSource.getConnection();
+                PreparedStatement ps = conn.prepareStatement(DELETE_SQL)) {
             ps.setString(1, memberId);
             ps.executeUpdate();
         } catch (SQLException e) {
