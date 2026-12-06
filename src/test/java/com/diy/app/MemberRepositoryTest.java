@@ -3,34 +3,17 @@ package com.diy.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
-import java.sql.Statement;
 import java.util.Optional;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-class MemberRepositoryTest {
+class MemberRepositoryTest extends DbTest {
 
-	private final DataSource dataSource = new DriverManagerDataSource(
-		ConnectionConst.URL,
-		ConnectionConst.USERNAME,
-		ConnectionConst.PASSWORD
-	);
 	private final MemberRepository memberRepository = new MemberRepository(dataSource);
-
-	@BeforeEach
-	void setUp() throws SQLException {
-		try (Connection con = dataSource.getConnection()) {
-			try (Statement stmt = con.createStatement()) {
-				stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-			}
-		}
-	}
 
 	@Nested
 	@DisplayName("MemberRepository - save")

@@ -20,7 +20,7 @@ public class DiyDbApplication {
 		final DataSource dataSource = applicationContext.getBean(DataSource.class);
 
 		try (Connection con = dataSource.getConnection()) {
-			System.out.println("선택된 드라이버 클래스 : " + con.getClass());
+			System.out.println("DataSource가 돌려준 Connection 클래스 : " + con.getClass());
 		}
 	}
 }
