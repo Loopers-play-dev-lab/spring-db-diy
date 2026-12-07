@@ -1,6 +1,9 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
+import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.DataSource;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
@@ -12,11 +15,16 @@ import java.util.NoSuchElementException;
  * 파라미터는 set~~~ 으로 바인딩
  */
 @Slf4j
+@RequiredArgsConstructor
+@Component
 public class MemberRepository2 {
 
-    public Member save(final Connection con, final Member member) throws SQLException {
+    private final DataSource dataSource;
+
+    public Member save(Member member) throws SQLException {
         final String sql = "insert into member (member_id, money) values (?, ?)";
 
+        Connection con = dataSource.getConnection();
         PreparedStatement pstmt = null;
 
         try {
@@ -30,12 +38,14 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
+            if (con != null) con.close();
         }
     }
 
-    public Member findByMemberId(final Connection con, final String memberId) throws SQLException {
+    public Member findByMemberId(String memberId) throws SQLException {
         final String sql = "select * from member where member_id = ?";
 
+        Connection con = dataSource.getConnection();
         PreparedStatement pstmt = null;
         ResultSet rs = null;
 
@@ -54,12 +64,14 @@ public class MemberRepository2 {
         } finally {
             if (rs != null) rs.close();
             if (pstmt != null) pstmt.close();
+            if (con != null) con.close();
         }
     }
 
-    public void update(final Connection con, final String memberId, final int money) throws SQLException {
+    public void update(String memberId, int money) throws SQLException {
         final String sql = "update member set money = ? where member_id = ?";
 
+        Connection con = dataSource.getConnection();
         PreparedStatement pstmt = null;
 
         try {
@@ -72,12 +84,14 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
+            if (con != null) con.close();
         }
     }
 
-    public void delete(final Connection con, final String memberId) throws SQLException {
+    public void delete(String memberId) throws SQLException {
         final String sql = "delete from member where member_id = ?";
 
+        Connection con = dataSource.getConnection();
         PreparedStatement pstmt = null;
 
         try {
@@ -89,6 +103,7 @@ public class MemberRepository2 {
             throw e;
         } finally {
             if (pstmt != null) pstmt.close();
+            if (con != null) con.close();
         }
     }
 

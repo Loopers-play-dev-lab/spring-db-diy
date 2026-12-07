@@ -9,25 +9,38 @@ import java.sql.*;
 import java.util.NoSuchElementException;
 
 import static com.diy.framework.jdbc.ConnectionConst.*;
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Slf4j
 class ConnectionTest {
 
+    private DataSource dataSource;
+
     @BeforeEach
     void setUp() throws SQLException {
-        Connection con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
-        Statement stmt = con.createStatement();
-        stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+        dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
+        Connection con = null;
+        Statement stmt = null;
+
+        try {
+            con = dataSource.getConnection();
+            stmt = con.createStatement();
+            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+        } catch (SQLException e) {
+            log.error("db error", e);
+            throw e;
+        } finally {
+            if (stmt != null) stmt.close();
+            if (con != null) con.close();
+        }
     }
 
     @Test
     @DisplayName("커넥션 생성하기")
     void getConnection() throws SQLException {
         Connection con = null;
-
         try {
-            con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+            con = dataSource.getConnection();
             assertThat(con).isNotNull();
         } catch (SQLException e) {
             log.error("db error", e);
@@ -44,7 +57,7 @@ class ConnectionTest {
         PreparedStatement pstmt = null;
 
         try {
-            con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+            con = dataSource.getConnection();
             pstmt = con.prepareStatement("insert into member(member_id, money) values(?, ?)");
             pstmt.setString(1, "memberA");
             pstmt.setInt(2, 10000);
@@ -69,7 +82,7 @@ class ConnectionTest {
         String memberId = "memberA";
 
         try {
-            con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+            con = dataSource.getConnection();
 
             // member save
             pstmt1 = con.prepareStatement("insert into member(member_id, money) values(?, ?)");
@@ -107,7 +120,7 @@ class ConnectionTest {
         ResultSet rs = null;
 
         try {
-            con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
+            con = dataSource.getConnection();
             pstmt = con.prepareStatement("select * from member");
             rs = pstmt.executeQuery();
         } catch (SQLException e) {

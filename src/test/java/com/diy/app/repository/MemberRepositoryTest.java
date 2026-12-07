@@ -1,13 +1,14 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
-import org.junit.jupiter.api.AfterEach;
+import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.DriverManagerDataSource;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.NoSuchElementException;
@@ -16,22 +17,32 @@ import static com.diy.framework.jdbc.ConnectionConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+@Slf4j
 class MemberRepositoryTest {
 
-    MemberRepository repository = new MemberRepository();
-//    MemberRepository2 repository = new MemberRepository2();
-    Connection con;
+//    private MemberRepository repository;
+    private MemberRepository2 repository;
 
     @BeforeEach
     void setUp() throws SQLException {
-        con = DriverManager.getConnection(H2_URL, H2_USERNAME, H2_PASSWORD);
-        Statement stmt = con.createStatement();
-        stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-    }
+        DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
+//        repository = new MemberRepository(dataSource);
+        repository = new MemberRepository2(dataSource);
 
-    @AfterEach
-    void closeConnection() throws SQLException {
-        if (con != null) con.close();
+        Connection con = null;
+        Statement stmt = null;
+
+        try {
+            con = dataSource.getConnection();
+            stmt = con.createStatement();
+            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+        } catch (SQLException e) {
+            log.error("db error", e);
+            throw e;
+        } finally {
+            if (stmt != null) stmt.close();
+            if (con != null) con.close();
+        }
     }
 
     @Test
@@ -40,25 +51,25 @@ class MemberRepositoryTest {
         Member member = new Member("memberA", 10000);
 
         // save
-        Member saveMember = repository.save(con, member);
+        Member saveMember = repository.save(member);
 
         assertThat(saveMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(saveMember.getMoney()).isEqualTo(member.getMoney());
 
         // read
-        Member readMember = repository.findByMemberId(con, member.getMemberId());
+        Member readMember = repository.findByMemberId(member.getMemberId());
         assertThat(readMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(readMember.getMoney()).isEqualTo(member.getMoney());
 
         // update (money: 10000 -> 5000)
-        repository.update(con, member.getMemberId(), 5000);
-        Member updateMember = repository.findByMemberId(con, member.getMemberId());
+        repository.update(member.getMemberId(), 5000);
+        Member updateMember = repository.findByMemberId(member.getMemberId());
         assertThat(updateMember.getMemberId()).isEqualTo(member.getMemberId());
         assertThat(updateMember.getMoney()).isEqualTo(5000);
 
         // delete
-        repository.delete(con, member.getMemberId());
-        assertThatThrownBy(() -> repository.findByMemberId(con, member.getMemberId()))
+        repository.delete(member.getMemberId());
+        assertThatThrownBy(() -> repository.findByMemberId(member.getMemberId()))
                 .isInstanceOf(NoSuchElementException.class);
     }
 
