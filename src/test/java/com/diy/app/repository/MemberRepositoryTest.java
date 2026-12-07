@@ -1,7 +1,6 @@
 package com.diy.app.repository;
 
 import com.diy.app.Member;
-import com.diy.framework.jdbc.connection.ConnectionConst;
 import com.diy.framework.jdbc.connection.ConnectionPool;
 import com.diy.framework.jdbc.connection.DataSource;
 import com.diy.framework.jdbc.connection.DriverManagerDataSource;
@@ -12,15 +11,20 @@ import java.sql.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class MemberRepositoryTest {
-    MemberRepository memberRepository = new MemberRepository();
     DataSource dataSource = new DriverManagerDataSource();
     DataSource dataSource2 = new ConnectionPool();
+
+
+
 
     public MemberRepositoryTest() throws SQLException {
     }
 
     @Test
     void insertAndFind() throws SQLException {
+
+        MemberRepository memberRepository = new MemberRepository(dataSource);
+
         Connection connection = null;
         PreparedStatement insertPsmt = null;
         PreparedStatement selectPsmt = null;
@@ -30,7 +34,7 @@ public class MemberRepositoryTest {
             connection = dataSource.getConnection();
 
             Member member = new Member("memberA",10000);
-            memberRepository.save(connection, member);
+            memberRepository.save( member);
 
             String selectSql = "select money from member where member_id = ?";
             selectPsmt = connection.prepareStatement(selectSql);
@@ -79,6 +83,7 @@ public class MemberRepositoryTest {
 
     @Test
     void insertAndFindInConnectionPool() throws SQLException {
+        MemberRepository memberRepository = new MemberRepository(dataSource2);
         Connection connection = null;
         PreparedStatement insertPsmt = null;
         PreparedStatement selectPsmt = null;
@@ -88,7 +93,7 @@ public class MemberRepositoryTest {
             connection = dataSource2.getConnection();
 
             Member member = new Member("memberA",10000);
-            memberRepository.save(connection, member);
+            memberRepository.save(member);
 
             String selectSql = "select money from member where member_id = ?";
             selectPsmt = connection.prepareStatement(selectSql);

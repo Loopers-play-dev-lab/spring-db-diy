@@ -23,13 +23,13 @@ public class DiyDbApplication {
         System.out.println("컨테이너 초기화 완료");
 
         DriverManagerDataSource driverManagerDataSource = new DriverManagerDataSource();
-        MemberRepository memberRepository = new MemberRepository();
+        MemberRepository memberRepository = applicationContext.getBean(MemberRepository.class);
 
         Connection con = null;
         try {
             con = driverManagerDataSource.getConnection();
             Member member = new Member("memberA",10000);
-            memberRepository.save(con, member);
+            memberRepository.save(member);
 
         } finally {
           if(con != null){

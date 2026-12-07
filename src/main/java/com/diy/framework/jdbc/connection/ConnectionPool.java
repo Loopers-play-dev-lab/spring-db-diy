@@ -1,5 +1,8 @@
 package com.diy.framework.jdbc.connection;
 
+import com.diy.framework.context.annotation.Bean;
+import com.diy.framework.context.annotation.Component;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -7,6 +10,7 @@ import java.util.*;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+@Component
 public class ConnectionPool implements DataSource{
     ArrayBlockingQueue<Connection> pool;
 
