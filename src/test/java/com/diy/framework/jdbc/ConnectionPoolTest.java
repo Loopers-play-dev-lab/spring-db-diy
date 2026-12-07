@@ -6,9 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 
 import static com.diy.framework.jdbc.ConnectionConst.*;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,7 +21,7 @@ class ConnectionPoolTest {
     @DisplayName("풀 사이즈만큼 커넥션을 꺼낼 수 있다")
     void getConnectionToPoolSize() throws SQLException {
         ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, POOL_SIZE);
-        List<Connection> idleConnections = new ArrayList<>();
+        BlockingQueue<Connection> idleConnections = new ArrayBlockingQueue<>(POOL_SIZE);
         for (int i = 0; i < POOL_SIZE; i++) {
             Connection con = cp.getConnection();
             idleConnections.add(con);
@@ -35,7 +34,7 @@ class ConnectionPoolTest {
     }
 
     @Test
-    @DisplayName("풀이 비어 있으면 예외 발생")
+    @DisplayName("풀이 비어 있으면 대기하다가 타임아웃 예외 발생")
     void throwsWhenPoolIsEmpty() throws SQLException {
         ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, POOL_SIZE);
         for (int i = 0; i < POOL_SIZE; i++) {
@@ -43,7 +42,8 @@ class ConnectionPoolTest {
         }
 
         assertThatThrownBy(cp::getConnection)
-                .isInstanceOf(NoSuchElementException.class);
+                .isInstanceOf(SQLException.class)
+                .hasMessage("대기 시간이 지나 커넥션을 획득하지 못했습니다.");
     }
 
 }
