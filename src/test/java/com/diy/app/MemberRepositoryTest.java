@@ -1,6 +1,7 @@
 package com.diy.app;
 
 import com.diy.config.ConnectionConst;
+import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -15,31 +16,37 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {
 
-    private final DataSource dataSource = new DriverManagerDataSource(
-            ConnectionConst.H2_URL, ConnectionConst.H2_USERNAME, ConnectionConst.H2_PASSWORD);
-    private Connection connection;
-    private final MemberRepository memberRepository = new MemberRepository(dataSource);
+    private ConnectionPool connectionPool;
+    private MemberRepository memberRepository;
 
     @BeforeEach
     void setUp() throws SQLException {
         final String sql = "create table member (member_id varchar(20) not null, money int not null default 0, primary key (member_id))";
+        connectionPool = new ConnectionPool(new DriverManagerDataSource(
+                ConnectionConst.H2_URL, ConnectionConst.H2_USERNAME, ConnectionConst.H2_PASSWORD), 1, 1);
+        memberRepository = new MemberRepository(connectionPool);
+
+        Connection connection = null;
         PreparedStatement preparedStatement = null;
 
         try {
-            connection = dataSource.getConnection();
+            connection = connectionPool.getConnection();
             preparedStatement = connection.prepareStatement(sql);
             preparedStatement.executeUpdate();
         } finally {
             if (preparedStatement != null) {
                 preparedStatement.close();
             }
+            if (connection != null) {
+                connection.close();   // 풀로 반납
+            }
         }
     }
 
     @AfterEach
-    void tearDown() throws SQLException {
-        if (connection != null) {
-            connection.close();
+    void tearDown() {
+        if (connectionPool != null) {
+            connectionPool.shutdown();
         }
     }
 
