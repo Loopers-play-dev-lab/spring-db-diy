@@ -10,6 +10,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
 import static com.diy.framework.jdbc.ConnectionConst.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,6 +45,17 @@ class ConnectionPoolTest {
         assertThatThrownBy(cp::getConnection)
                 .isInstanceOf(SQLException.class)
                 .hasMessage("대기 시간이 지나 커넥션을 획득하지 못했습니다.");
+    }
+
+    @Test
+    @DisplayName("close()하면 커넥션이 닫히는 것이 아니라 풀에 반납된다")
+    void returnToPoolOnClose() throws SQLException {
+        ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
+        Connection con = cp.getConnection();
+        con.close();
+
+        Connection newCon = cp.getConnection();
+        assertThat(newCon).isNotNull();
     }
 
 }

@@ -1,5 +1,7 @@
 package com.diy.framework.jdbc;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -23,14 +25,31 @@ public class ConnectionPool implements DataSource {
     @Override
     public Connection getConnection() throws SQLException {
         try {
-            Connection con = idleConnections.poll(3, TimeUnit.SECONDS);
-            if (con == null) {
+            Connection realCon = idleConnections.poll(3, TimeUnit.SECONDS);
+            if (realCon == null) {
                 throw new SQLException("대기 시간이 지나 커넥션을 획득하지 못했습니다.");
             }
-            return con;
+            return createProxy(realCon);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new SQLException("커넥션 대기 중 인터럽트 발생", e);
         }
+    }
+
+    private Connection createProxy(Connection real) {
+        return (Connection) Proxy.newProxyInstance(
+                Connection.class.getClassLoader(),
+                new Class[]{Connection.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("close")) {
+                        idleConnections.offer(real); // 커넥션 닫지 않고 풀에 반납
+                        return null;
+                    }
+                    try {
+                        return method.invoke(real, args); // 나머지는 원본에 위임
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
     }
 }
