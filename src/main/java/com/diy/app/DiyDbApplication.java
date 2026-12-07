@@ -1,7 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.context.ApplicationContext;
-import com.diy.framework.context.ConnectionConst;
+import com.diy.config.ConnectionConst;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
