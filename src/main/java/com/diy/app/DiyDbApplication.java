@@ -1,10 +1,12 @@
 package com.diy.app;
 
+import com.diy.app.repository.MemberRepository2;
 import com.diy.framework.context.ApplicationContext;
+import com.diy.framework.jdbc.DataSource;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * 웹 서버 없이 컨테이너만 띄우는 실행 진입점.
@@ -18,14 +20,24 @@ public class DiyDbApplication {
 
         System.out.println("컨테이너 초기화 완료");
 
-        final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
-        final String username = "sa";
-        final String password = "";
+        DataSource dataSource = applicationContext.getBean(DataSource.class);
+        System.out.println("dataSource = " + dataSource.getClass());
 
-        Connection con = DriverManager.getConnection(url, username, password);
-        System.out.println("con = " + con.toString());
-        con.close();
-        System.out.println("con closed = " + con.isClosed());
+        MemberRepository2 repository = applicationContext.getBean(MemberRepository2.class);
 
+        Connection con = null;
+        Statement stmt = null;
+        try {
+            con = dataSource.getConnection();
+            stmt = con.createStatement();
+            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+        } finally {
+            if (stmt != null) stmt.close();
+            if (con != null) con.close();
+        }
+
+        repository.save(new Member("memberA", 10000));
+        Member found = repository.findByMemberId("memberA");
+        System.out.println("found = " + found.getMemberId() + ", " + found.getMoney());
     }
 }
