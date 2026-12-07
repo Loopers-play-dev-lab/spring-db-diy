@@ -1,6 +1,9 @@
 package com.diy.framework.context.framework.jdbc.connection;
 
 
+import com.diy.app.Member;
+import com.diy.app.repository.MemberRepository;
+import com.diy.framework.context.annotation.Autowired;
 import com.diy.framework.jdbc.connection.ConnectionConst;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,7 +26,6 @@ public class ConnectionPracticeTest {
             insertPsmt.setString(1 , "memberA");
             insertPsmt.setInt(2,10000);
             insertPsmt.executeUpdate();
-
 
             String selectSql = "select money from member where member_id = ?";
             selectPsmt = connection.prepareStatement(selectSql);
