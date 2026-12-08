@@ -44,12 +44,23 @@ public class ConnectionPool implements DataSource {
                 Connection.class.getClassLoader(),
                 new Class[]{Connection.class},
                 (proxy, method, args) -> {
-                    if (method.getName().equals("close")) {
+                    String name = method.getName();
+
+                    if (name.equals("close")) {
                         if (returned.compareAndSet(false, true)) { // 현재 false일 때만 true로 바꾸고 성공을 반환 (처음 한 번만 실행)
                             idleConnections.offer(real); // 커넥션 닫지 않고 풀에 반납
                         }
                         return null;
                     }
+
+                    if (name.equals("isClosed")) {
+                        return returned.get() || real.isClosed(); // 사용자가 close()로 반납한 경우 || 물리 커넥션 자체가 끊긴 경우
+                    }
+
+                    if (returned.get()) {
+                        throw new SQLException("이미 반납된 커넥션입니다.");
+                    }
+
                     try {
                         return method.invoke(real, args); // 나머지는 원본에 위임
                     } catch (InvocationTargetException e) {

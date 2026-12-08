@@ -81,6 +81,20 @@ class ConnectionPoolTest {
         con.close();
     }
 
+    @Test
+    @DisplayName("반납된 커넥션은 다시 사용할 수 없다")
+    void returnedConnectionCannotBeUsed() throws SQLException {
+        ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
+
+        Connection con1 = cp.getConnection();
+        con1.close();
+
+        assertThat(con1.isClosed()).isTrue();
+        assertThatThrownBy(con1::createStatement)
+                .isInstanceOf(SQLException.class)
+                .hasMessage("이미 반납된 커넥션입니다.");
+    }
+
     private int idleCount(ConnectionPool cp) throws NoSuchFieldException, IllegalAccessException {
         Field field = ConnectionPool.class.getDeclaredField("idleConnections");
         field.setAccessible(true);
