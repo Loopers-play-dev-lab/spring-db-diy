@@ -8,9 +8,11 @@ import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DataSourceProperties;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,9 +22,11 @@ class MemberRepositoryTest {
     @BeforeEach
     void setUp() throws SQLException {
         DataSourceProperties props = DataSourceProperties.load("application.properties");
-        DataSource dataSource = new DriverManagerDataSource(props.url(), props.username(), props.password());
+        DataSource connectionFactory = new DriverManagerDataSource(props.url(), props.username(), props.password());
+        PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5,
+            Duration.ofSeconds(10));
         memberRepository = new MemberRepository(dataSource);
-        try (Connection connection = dataSource.getConnection();
+        try (Connection connection = connectionFactory.getConnection();
                 Statement statement = connection.createStatement()) {
             statement.execute("runscript from 'classpath:/schema.sql'");
         }
