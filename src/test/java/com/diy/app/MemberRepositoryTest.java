@@ -6,13 +6,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {
 
-    private static final String URL = "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1;INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
+    private static final String URL = "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1";
 
     private final String memberId = "memberA";
     private final int money = 100;
@@ -20,9 +22,14 @@ class MemberRepositoryTest {
     private MemberRepository memberRepository;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource(URL, "sa", "");
         memberRepository = new MemberRepository(dataSource);
+
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
+        }
     }
 
     @Test

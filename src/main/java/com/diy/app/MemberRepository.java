@@ -19,10 +19,9 @@ public class MemberRepository {
     }
 
     public void save(final Member member) throws SQLException {
-        Connection conn = dataSource.getConnection();
-
         final String sql = "insert into member (member_id, money) values (?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, member.getMemberId());
             ps.setInt(2, member.getMoney());
             ps.executeUpdate();
@@ -30,10 +29,9 @@ public class MemberRepository {
     }
 
     public Optional<Member> findById(final String memberId) throws SQLException {
-        Connection conn = dataSource.getConnection();
-
         final String sql = "select * from member where member_id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, memberId);
 
             try (ResultSet rs = ps.executeQuery()) {
@@ -47,10 +45,9 @@ public class MemberRepository {
     }
 
     public int update(final Member member) throws SQLException {
-        Connection conn = dataSource.getConnection();
-
         final String sql = "update member set money = ? where member_id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, member.getMoney());
             ps.setString(2, member.getMemberId());
             return ps.executeUpdate();
@@ -58,10 +55,9 @@ public class MemberRepository {
     }
 
     public void delete(final String memberId) throws SQLException {
-        Connection conn = dataSource.getConnection();
-
         final String sql = "delete from member where member_id = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, memberId);
             ps.executeUpdate();
         }

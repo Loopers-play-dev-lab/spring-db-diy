@@ -11,7 +11,7 @@ import com.diy.framework.context.annotation.Component;
 public class DataSourceConfig {
 
     private static final String URL =
-            "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1;INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
+            "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1";
     private static final String USERNAME = "sa";
     private static final String PASSWORD = "";
 
