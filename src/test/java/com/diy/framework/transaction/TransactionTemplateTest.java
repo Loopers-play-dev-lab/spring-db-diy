@@ -28,7 +28,7 @@ class TransactionTemplateTest {
         connection = ConnectionUtil.getConnection();
         otherConnection = ConnectionUtil.getConnection();
         transactionTemplate = new TransactionTemplate(connection);
-        memberRepository = new MemberRepository(connection);
+        memberRepository = new MemberRepository(connection, transactionTemplate);
     }
 
     @AfterEach
@@ -41,7 +41,7 @@ class TransactionTemplateTest {
     void commit() throws SQLException {
         transactionTemplate.execute(() -> memberRepository.save(member));
 
-        Member found = new MemberRepository(otherConnection).findById(member.getMemberId());
+        Member found = new MemberRepository(otherConnection, new TransactionTemplate(otherConnection)).findById(member.getMemberId());
         assertThat(found).usingRecursiveComparison().isEqualTo(member);
         assertThat(connection.getAutoCommit()).isTrue();
     }
@@ -53,7 +53,7 @@ class TransactionTemplateTest {
             throw new IllegalStateException("저장 후 실패");
         })).hasMessage("저장 후 실패");
 
-        Member found = new MemberRepository(otherConnection).findById(member.getMemberId());
+        Member found = new MemberRepository(otherConnection, new TransactionTemplate(otherConnection)).findById(member.getMemberId());
         assertThat(found.getMemberId()).isNull();
         assertThat(connection.getAutoCommit()).isTrue();
     }

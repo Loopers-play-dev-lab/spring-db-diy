@@ -2,6 +2,7 @@ package com.diy.framework.context;
 
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.transaction.TransactionTemplate;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,7 @@ class MemberRepositoryTest {
     void setUp() throws SQLException {
         ConnectionUtil.initSchema();
         connection = ConnectionUtil.getConnection();
-        memberRepository = new MemberRepository(connection);
+        memberRepository = new MemberRepository(connection, new TransactionTemplate(connection));
     }
 
     @AfterEach
