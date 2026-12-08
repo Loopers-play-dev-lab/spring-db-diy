@@ -34,7 +34,6 @@ public class MemberRepository {
         try {
             stmt = con.createStatement();
             stmt.execute(sql);
-            con.commit();
             return member;
         } catch (SQLException e) {
             log.error("db error", e);
@@ -79,7 +78,6 @@ public class MemberRepository {
         try {
             stmt = con.createStatement();
             stmt.execute(sql);
-            con.commit();
         } catch (SQLException e) {
             log.error("db error", e);
             throw e;
@@ -98,7 +96,6 @@ public class MemberRepository {
         try {
             stmt = con.createStatement();
             stmt.execute(sql);
-            con.commit();
         } catch (SQLException e) {
             log.error("db error", e);
             throw e;
