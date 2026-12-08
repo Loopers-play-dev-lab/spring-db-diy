@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import com.diy.framework.context.ApplicationContext;
+import com.diy.framework.jdbc.datasource.DataSource;
 
 /**
  * 웹 서버 없이 컨테이너만 띄우는 실행 진입점.

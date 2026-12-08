@@ -1,4 +1,4 @@
-package com.diy.app;
+package com.diy.framework.jdbc.datasource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,13 +16,12 @@ import org.junit.jupiter.api.Test;
 
 class DiyConnectionPoolTest {
 
+	private static final String URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+	private static final String USERNAME = "sa";
+	private static final String PASSWORD = "";
 	private static final long TIMEOUT_MILLIS = 500;
 
-	private final DataSource driverManagerDataSource = new DriverManagerDataSource(
-		ConnectionConst.URL,
-		ConnectionConst.USERNAME,
-		ConnectionConst.PASSWORD
-	);
+	private final DataSource driverManagerDataSource = new DriverManagerDataSource(URL, USERNAME, PASSWORD);
 
 	@Nested
 	@DisplayName("DiyConnectionPool - getConnection")

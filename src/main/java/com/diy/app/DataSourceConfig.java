@@ -4,6 +4,9 @@ import java.sql.SQLException;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DiyConnectionPool;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 
 @Component
 public class DataSourceConfig {

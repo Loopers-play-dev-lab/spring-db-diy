@@ -1,4 +1,4 @@
-package com.diy.app;
+package com.diy.framework.jdbc.datasource;
 
 import java.sql.Array;
 import java.sql.Blob;

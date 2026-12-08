@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.datasource.DataSource;
 
 @Component
 public class MemberRepository {
