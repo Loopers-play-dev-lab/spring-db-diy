@@ -2,8 +2,6 @@ package com.diy.app;
 
 import com.diy.framework.context.ApplicationContext;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
@@ -18,15 +16,9 @@ public class DiyDbApplication {
 
         System.out.println("컨테이너 초기화 완료");
 
-        final String url = "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1;INIT=RUNSCRIPT FROM 'classpath:schema.sql'";
-        final String username = "sa";
-        final String password = "";
+        final MemberRepository memberRepository = applicationContext.getBean(MemberRepository.class);
+        memberRepository.save(new Member("memberA", 100));
 
-        try (Connection connection = DriverManager.getConnection(url, username, password);) {
-            MemberRepository memberRepository = applicationContext.getBean(MemberRepository.class);
-            memberRepository.save(connection, new Member("memberA", 100));
-
-            System.out.println(memberRepository.findById(connection, "memberA"));
-        }
+        System.out.println(memberRepository.findById("memberA"));
     }
 }
