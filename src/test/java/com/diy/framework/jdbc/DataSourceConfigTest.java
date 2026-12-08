@@ -1,6 +1,7 @@
 package com.diy.framework.jdbc;
 
 import com.diy.framework.context.ApplicationContext;
+import com.diy.framework.jdbc.pool.SimpleConnectionPool;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -12,14 +13,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DataSourceConfigTest {
 
     @Test
-    @DisplayName("DataSourceConfig 가 DataSource 빈을 등록하고 커넥션을 열 수 있다.")
+    @DisplayName("DataSourceConfig 가 DataSource 빈으로 커넥션 풀을 등록하고 커넥션을 열 수 있다.")
     void dataSourceBean() throws SQLException {
         final ApplicationContext context = new ApplicationContext("com.diy.framework.jdbc");
         context.initialize();
 
         final DataSource dataSource = context.getBean(DataSource.class);
 
-        assertThat(dataSource).isInstanceOf(DriverManagerDataSource.class);
+        assertThat(dataSource).isInstanceOf(SimpleConnectionPool.class);
         try (Connection connection = dataSource.getConnection()) {
             assertThat(connection.isValid(1)).isTrue();
         }

@@ -2,11 +2,10 @@ package com.diy.framework.jdbc;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.pool.SimpleConnectionPool;
 
-/**
- * DI 컨테이너에 DataSource 빈을 등록한다.
- * 접속 정보는 설정 파일 없이 코드에 직접 둔다.
- */
+import java.time.Duration;
+
 @Component
 public class DataSourceConfig {
 
@@ -14,9 +13,12 @@ public class DataSourceConfig {
             "jdbc:h2:mem:test;MODE=MySQL;DB_CLOSE_DELAY=-1";
     private static final String USERNAME = "sa";
     private static final String PASSWORD = "";
+    private static final int MAX_POOL_SIZE = 10;
+    private static final Duration CONNECTION_TIMEOUT = Duration.ofSeconds(3);
 
     @Bean
     public DataSource dataSource() {
-        return new DriverManagerDataSource(URL, USERNAME, PASSWORD);
+        return new SimpleConnectionPool(
+                new DriverManagerDataSource(URL, USERNAME, PASSWORD), MAX_POOL_SIZE, CONNECTION_TIMEOUT);
     }
 }
