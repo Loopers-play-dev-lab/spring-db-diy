@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.*;
 
 import static com.diy.framework.jdbc.ConnectionConst.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ConnectionPracticeTest {
 
@@ -70,6 +71,7 @@ public class ConnectionPracticeTest {
 
             int count = insertPsm.executeUpdate();
             System.out.println("insert count => "+count);
+            assertThat(count).isEqualTo(1);   // 1건이 들어갔는지
 
 
             // select
@@ -77,10 +79,15 @@ public class ConnectionPracticeTest {
             selectPsm.setString(1, memberId);
             rs = selectPsm.executeQuery();
 
-            if (rs.next()) {
-                System.out.println("select member_id => " + rs.getString("member_id"));
-                System.out.println("select money => " + rs.getInt("money"));
-            }
+            assertThat(rs.next()).isTrue();   // 조회 결과가 있는지
+
+            String findMemberId = rs.getString("member_id");
+            int findMoney = rs.getInt("money");
+            System.out.println("select member_id => " + findMemberId);
+            System.out.println("select money => " + findMoney);
+
+            assertThat(findMemberId).isEqualTo(memberId);   // 넣은 값과 같은지
+            assertThat(findMoney).isEqualTo(money);
 
 
 
