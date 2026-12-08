@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ConnectionPool implements DataSource {
 
@@ -37,12 +38,16 @@ public class ConnectionPool implements DataSource {
     }
 
     private Connection createProxy(Connection real) {
+        AtomicBoolean returned = new AtomicBoolean(false); // 프록시마다 독립적인 반납 여부 플래그 값
+        
         return (Connection) Proxy.newProxyInstance(
                 Connection.class.getClassLoader(),
                 new Class[]{Connection.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("close")) {
-                        idleConnections.offer(real); // 커넥션 닫지 않고 풀에 반납
+                        if (returned.compareAndSet(false, true)) { // 현재 false일 때만 true로 바꾸고 성공을 반환 (처음 한 번만 실행)
+                            idleConnections.offer(real); // 커넥션 닫지 않고 풀에 반납
+                        }
                         return null;
                     }
                     try {

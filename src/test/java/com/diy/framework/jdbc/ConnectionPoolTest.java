@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -56,6 +57,34 @@ class ConnectionPoolTest {
 
         Connection newCon = cp.getConnection();
         assertThat(newCon).isNotNull();
+    }
+
+    @Test
+    @DisplayName("close()를 여러번 호출해도 풀에는 한번만 반납된다")
+    void returnToPoolOnlyOnce() throws SQLException, NoSuchFieldException, IllegalAccessException {
+        ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 2);
+
+        Connection con1 = cp.getConnection();
+        Connection con2 = cp.getConnection();
+        assertThat(idleCount(cp)).isEqualTo(0);
+
+        con1.close();
+        con1.close();
+
+        assertThat(idleCount(cp)).isEqualTo(1);
+
+        Connection con = cp.getConnection();
+        assertThatThrownBy(cp::getConnection)
+                .isInstanceOf(SQLException.class);
+
+        con2.close();
+        con.close();
+    }
+
+    private int idleCount(ConnectionPool cp) throws NoSuchFieldException, IllegalAccessException {
+        Field field = ConnectionPool.class.getDeclaredField("idleConnections");
+        field.setAccessible(true);
+        return ((BlockingQueue<?>) field.get(cp)).size();
     }
 
 }
