@@ -2,8 +2,12 @@ package com.diy.app;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.datasource.DriverManagerDataSource;
-import com.diy.framework.datasource.TransactionAwareDataSource;
+import com.diy.app.datasource.DataSource;
+import com.diy.app.datasource.DriverManagerDataSource;
+import com.diy.app.datasource.PooledDataSource;
+import com.diy.app.datasource.TransactionAwareDataSource;
+
+import java.sql.SQLException;
 
 @Component
 public class DbConfig {
@@ -13,8 +17,9 @@ public class DbConfig {
     final String password = "";
 
     @Bean
-    public TransactionAwareDataSource dataSource() {
-        return new TransactionAwareDataSource(new DriverManagerDataSource(url, username, password));
+    public TransactionAwareDataSource dataSource() throws SQLException {
+        final DataSource target = new DriverManagerDataSource(url, username, password);
+        return new TransactionAwareDataSource(new PooledDataSource(target, 10, 3000));
     }
 
 }

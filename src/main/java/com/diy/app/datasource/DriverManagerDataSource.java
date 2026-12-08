@@ -1,10 +1,9 @@
-package com.diy.framework.datasource;
+package com.diy.app.datasource;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/** 호출할 때마다 DriverManager 로 새 커넥션을 만든다. 닫는 것은 호출한 쪽의 책임이다. */
 public class DriverManagerDataSource implements DataSource {
 
     private final String url;

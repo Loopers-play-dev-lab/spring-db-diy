@@ -2,7 +2,7 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.datasource.DataSource;
+import com.diy.app.datasource.DataSource;
 import com.diy.framework.transaction.TransactionTemplate;
 
 import java.sql.Connection;

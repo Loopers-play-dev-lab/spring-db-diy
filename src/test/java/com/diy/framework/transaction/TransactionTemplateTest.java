@@ -3,7 +3,7 @@ package com.diy.framework.transaction;
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.ConnectionUtil;
-import com.diy.framework.datasource.TransactionAwareDataSource;
+import com.diy.app.datasource.TransactionAwareDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,7 +1,7 @@
 package com.diy.framework.context;
 
-import com.diy.framework.datasource.DataSource;
-import com.diy.framework.datasource.DriverManagerDataSource;
+import com.diy.app.datasource.DataSource;
+import com.diy.app.datasource.DriverManagerDataSource;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
