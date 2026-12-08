@@ -10,15 +10,15 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 public class PooledDataSource implements DataSource {
-    private final BlockingQueue<Connection> idle;
+    private final BlockingQueue<Connection> idleConnections;
     private final Duration connectionTimeout;
 
     public PooledDataSource(DataSource connectionFactory, int poolSize, Duration connectionTimeout)
             throws SQLException {
-        this.idle = new ArrayBlockingQueue<>(poolSize);
+        this.idleConnections = new ArrayBlockingQueue<>(poolSize);
         this.connectionTimeout = connectionTimeout;
         for (int i = 0; i < poolSize; i++) {
-            idle.add(connectionFactory.getConnection());
+            idleConnections.add(connectionFactory.getConnection());
         }
     }
 
@@ -26,7 +26,7 @@ public class PooledDataSource implements DataSource {
     public Connection getConnection() throws SQLException {
         Connection physical;
         try {
-            physical = idle.poll(connectionTimeout.toMillis(), TimeUnit.MILLISECONDS);
+            physical = idleConnections.poll(connectionTimeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new SQLException("Interrupted while waiting for a connection", e);
@@ -35,6 +35,6 @@ public class PooledDataSource implements DataSource {
             throw new SQLTransientConnectionException(
                     "No connection available after " + connectionTimeout.toMillis() + " ms");
         }
-        return PooledConnectionHandler.wrap(physical, idle::offer);
+        return PooledConnectionHandler.wrap(physical, idleConnections::offer);
     }
 }

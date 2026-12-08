@@ -14,7 +14,7 @@ final class PooledConnectionHandler implements InvocationHandler {
     private final Consumer<Connection> release;
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
-    public PooledConnectionHandler(Connection physical, Consumer<Connection> release) {
+    private PooledConnectionHandler(Connection physical, Consumer<Connection> release) {
         this.physical = physical;
         this.release = release;
     }
@@ -39,13 +39,6 @@ final class PooledConnectionHandler implements InvocationHandler {
             case "equals" -> proxy == args[0];
             case "hashCode" -> System.identityHashCode(proxy);
             case "toString" -> "PooledConnection[" + physical + "]";
-            case "isWrapperFor" -> ((Class<?>) args[0]).isInstance(physical);
-            case "unwrap" -> {
-                if (((Class<?>) args[0]).isInstance(physical)) {
-                    yield physical;
-                }
-                throw new SQLException("Not a wrapper for " + args[0]);
-            }
             default -> forward(method, args);
         };
     }
