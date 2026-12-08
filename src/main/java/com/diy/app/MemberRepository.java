@@ -1,6 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.DataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,7 +12,15 @@ import java.util.Optional;
 @Component
 public class MemberRepository {
 
-    public void save(final Connection conn, final Member member) throws SQLException {
+    private final DataSource dataSource;
+
+    public MemberRepository(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    public void save(final Member member) throws SQLException {
+        Connection conn = dataSource.getConnection();
+
         final String sql = "insert into member (member_id, money) values (?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, member.getMemberId());
@@ -20,7 +29,9 @@ public class MemberRepository {
         }
     }
 
-    public Optional<Member> findById(final Connection conn, final String memberId) throws SQLException {
+    public Optional<Member> findById(final String memberId) throws SQLException {
+        Connection conn = dataSource.getConnection();
+
         final String sql = "select * from member where member_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, memberId);
@@ -35,7 +46,9 @@ public class MemberRepository {
         }
     }
 
-    public int update(final Connection conn, final Member member) throws SQLException {
+    public int update(final Member member) throws SQLException {
+        Connection conn = dataSource.getConnection();
+
         final String sql = "update member set money = ? where member_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, member.getMoney());
@@ -44,7 +57,9 @@ public class MemberRepository {
         }
     }
 
-    public void delete(final Connection conn, final String memberId) throws SQLException {
+    public void delete(final String memberId) throws SQLException {
+        Connection conn = dataSource.getConnection();
+
         final String sql = "delete from member where member_id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, memberId);
