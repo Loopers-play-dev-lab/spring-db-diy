@@ -2,6 +2,7 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.datasource.DataSource;
 import com.diy.framework.transaction.TransactionTemplate;
 
 import java.sql.Connection;
@@ -17,17 +18,19 @@ public class MemberRepository {
     private static final String updateSQL = "update member set money = ? where member_id = ?";
     private static final String deleteSQL = "delete from member where member_id = ?";
 
-    private final Connection connection;
+    private final DataSource dataSource;
+
     private final TransactionTemplate transactionTemplate;
 
-    public MemberRepository(Connection connection, TransactionTemplate transactionTemplate) {
-        this.connection = connection;
+    public MemberRepository(DataSource dataSource, TransactionTemplate transactionTemplate) {
+        this.dataSource = dataSource;
         this.transactionTemplate = transactionTemplate;
     }
 
     public Member save(Member member) {
         transactionTemplate.execute(() -> {
-            try (PreparedStatement ps = connection.prepareStatement(insertSQL)) {
+            try (Connection connection = dataSource.getConnection();
+                 PreparedStatement ps = connection.prepareStatement(insertSQL)) {
                 ps.setString(1, member.getMemberId());
                 ps.setInt(2, member.getMoney());
                 int updatedRowCount = ps.executeUpdate();
@@ -42,7 +45,8 @@ public class MemberRepository {
     }
 
     public Member findById(String memberId) {
-        try (PreparedStatement ps = connection.prepareStatement(findByIdSQL)) {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement ps = connection.prepareStatement(findByIdSQL)) {
             ps.setString(1, memberId);
             ResultSet resultSet = ps.executeQuery();
             Member member = new Member();
@@ -58,7 +62,8 @@ public class MemberRepository {
 
     public void update(String memberId, int money) {
         transactionTemplate.execute(() -> {
-            try (PreparedStatement ps = connection.prepareStatement(updateSQL)) {
+            try (Connection connection = dataSource.getConnection();
+                 PreparedStatement ps = connection.prepareStatement(updateSQL)) {
                 ps.setInt(1, money);
                 ps.setString(2, memberId);
                 int updatedRowCount = ps.executeUpdate();
@@ -73,7 +78,8 @@ public class MemberRepository {
 
     public void delete(String memberId) {
         transactionTemplate.execute(() -> {
-            try (PreparedStatement ps = connection.prepareStatement(deleteSQL)) {
+            try (Connection connection = dataSource.getConnection();
+                 PreparedStatement ps = connection.prepareStatement(deleteSQL)) {
                 ps.setString(1, memberId);
                 int deletedRowCount = ps.executeUpdate();
                 if(deletedRowCount != 1) {

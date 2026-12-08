@@ -2,10 +2,8 @@ package com.diy.app;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
-
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import com.diy.framework.datasource.DriverManagerDataSource;
+import com.diy.framework.datasource.TransactionAwareDataSource;
 
 @Component
 public class DbConfig {
@@ -15,12 +13,8 @@ public class DbConfig {
     final String password = "";
 
     @Bean
-    public Connection connection() {
-        try {
-            return DriverManager.getConnection(url, username, password);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    public TransactionAwareDataSource dataSource() {
+        return new TransactionAwareDataSource(new DriverManagerDataSource(url, username, password));
     }
 
 }
