@@ -15,7 +15,7 @@ public class PooledDataSource implements DataSource {
 
     public PooledDataSource(DataSource connectionFactory, int poolSize, Duration connectionTimeout)
             throws SQLException {
-        this.idleConnections = new ArrayBlockingQueue<>(poolSize);
+        this.idleConnections = new ArrayBlockingQueue<>(poolSize, true);
         this.connectionTimeout = connectionTimeout;
         for (int i = 0; i < poolSize; i++) {
             idleConnections.add(connectionFactory.getConnection());
@@ -43,6 +43,6 @@ public class PooledDataSource implements DataSource {
             physical.rollback();
             physical.setAutoCommit(true);
         }
-        idleConnections.offer(physical);
+        idleConnections.add(physical);
     }
 }
