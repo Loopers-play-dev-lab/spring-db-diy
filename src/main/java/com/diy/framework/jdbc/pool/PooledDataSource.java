@@ -35,6 +35,14 @@ public class PooledDataSource implements DataSource {
             throw new SQLTransientConnectionException(
                     "No connection available after " + connectionTimeout.toMillis() + " ms");
         }
-        return PooledConnectionHandler.wrap(physical, idleConnections::offer);
+        return PooledConnectionHandler.wrap(physical, this::release);
+    }
+
+    private void release(Connection physical) throws SQLException {
+        if (!physical.getAutoCommit()) {
+            physical.rollback();
+            physical.setAutoCommit(true);
+        }
+        idleConnections.offer(physical);
     }
 }

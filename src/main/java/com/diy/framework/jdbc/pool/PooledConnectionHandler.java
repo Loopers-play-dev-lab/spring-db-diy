@@ -7,23 +7,22 @@ import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 
 final class PooledConnectionHandler implements InvocationHandler {
     private final Connection physical;
-    private final Consumer<Connection> release;
+    private final ConnectionRelease connectionRelease;
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
-    private PooledConnectionHandler(Connection physical, Consumer<Connection> release) {
+    private PooledConnectionHandler(Connection physical, ConnectionRelease connectionRelease) {
         this.physical = physical;
-        this.release = release;
+        this.connectionRelease = connectionRelease;
     }
 
-    static Connection wrap(Connection physical, Consumer<Connection> release) {
+    static Connection wrap(Connection physical, ConnectionRelease connectionRelease) {
         return (Connection) Proxy.newProxyInstance(
                 Connection.class.getClassLoader(),
                 new Class<?>[] {Connection.class},
-                new PooledConnectionHandler(physical, release));
+                new PooledConnectionHandler(physical, connectionRelease));
     }
 
     @Override
@@ -31,7 +30,7 @@ final class PooledConnectionHandler implements InvocationHandler {
         return switch (method.getName()) {
             case "close" -> {
                 if (closed.compareAndSet(false, true)) {
-                    release.accept(physical);
+                    connectionRelease.release(physical);
                 }
                 yield null;
             }

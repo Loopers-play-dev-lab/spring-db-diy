@@ -23,8 +23,7 @@ class MemberRepositoryTest {
     void setUp() throws SQLException {
         DataSourceProperties props = DataSourceProperties.load("application.properties");
         DataSource connectionFactory = new DriverManagerDataSource(props.url(), props.username(), props.password());
-        PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5,
-            Duration.ofSeconds(10));
+        PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5, Duration.ofSeconds(10));
         memberRepository = new MemberRepository(dataSource);
         try (Connection connection = connectionFactory.getConnection();
                 Statement statement = connection.createStatement()) {
