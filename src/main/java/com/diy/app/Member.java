@@ -1,5 +1,7 @@
 package com.diy.app;
 
+import java.util.Objects;
+
 /**
  * 회원. money 는 계좌 잔액이며 트랜잭션 예제(계좌 이체)에 쓴다.
  */
@@ -35,5 +37,17 @@ public class Member {
     @Override
     public String toString() {
         return "Member{memberId='" + memberId + "', money=" + money + '}';
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Member other)) {
+            return false;
+        }
+        return Objects.equals(memberId, other.memberId)
+                && money == other.money;
     }
 }
