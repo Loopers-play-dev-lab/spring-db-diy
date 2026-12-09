@@ -1,6 +1,10 @@
 package com.diy.app;
 
 import com.diy.framework.context.ApplicationContext;
+import com.diy.framework.jdbc.datasource.DataSource;
+
+import java.sql.Connection;
+import java.sql.SQLException;
 
 /**
  * 웹 서버 없이 컨테이너만 띄우는 실행 진입점.
@@ -8,10 +12,15 @@ import com.diy.framework.context.ApplicationContext;
  */
 public class DiyDbApplication {
 
-    public static void main(final String[] args) {
+    public static void main(final String[] args) throws SQLException {
         final ApplicationContext applicationContext = new ApplicationContext("com.diy");
         applicationContext.initialize();
 
         System.out.println("컨테이너 초기화 완료");
+
+        try (Connection connection = applicationContext.getBean(DataSource.class).getConnection()) {
+            System.out.println(connection);
+            System.out.println(connection.getClass().getName());
+        }
     }
 }
