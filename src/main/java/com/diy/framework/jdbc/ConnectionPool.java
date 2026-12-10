@@ -48,7 +48,7 @@ public class ConnectionPool implements DataSource {
 
                     if (name.equals("close")) {
                         if (returned.compareAndSet(false, true)) { // 현재 false일 때만 true로 바꾸고 성공을 반환 (처음 한 번만 실행)
-                            idleConnections.offer(real); // 커넥션 닫지 않고 풀에 반납
+                            release(real);
                         }
                         return null;
                     }
@@ -67,5 +67,19 @@ public class ConnectionPool implements DataSource {
                         throw e.getCause();
                     }
                 });
+    }
+    
+    private void release(Connection real) throws SQLException {
+        try {
+            if (!real.getAutoCommit()) {
+                real.rollback(); // 마무리 안 된 트랜잭션 버림
+                real.setAutoCommit(true); // 기본값으로 복구
+            }
+            idleConnections.offer(real); // 초기화 된 상태로 커넥션 닫지 않고 풀에 반납
+        } catch (SQLException e) {
+            real.close(); // 초기화 실패 -> 커넥션 버림
+            throw e;
+        }
+        
     }
 }
