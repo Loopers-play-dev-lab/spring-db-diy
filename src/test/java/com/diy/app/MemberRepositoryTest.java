@@ -15,10 +15,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {
 
-    private final MemberRepository cut = new MemberRepository();
     private static final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
     private static final String username = "sa";
     private static final String password = "";
+
+    private final MemberRepository cut = new MemberRepository(new DriverManagerDataSource(url, username, password));
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -39,10 +40,9 @@ class MemberRepositoryTest {
     public void save() throws Exception {
         // given
         final Member member = new Member("member1", 0);
-        final Connection connection = DriverManager.getConnection(url, username, password);
 
         // when
-        cut.save(connection, member);
+        cut.save(member);
 
         // then
         final ResultSet resultSet = DriverManager.getConnection(url, username, password)
@@ -63,10 +63,8 @@ class MemberRepositoryTest {
                 .createStatement()
                 .execute("insert into member(member_id, money) values (\'" + member.getMemberId() + "\', " + member.getMoney() + ")");
 
-        final Connection connection = DriverManager.getConnection(url, username, password);
-
         // when
-        final Member result = cut.findById(connection, member.getMemberId());
+        final Member result = cut.findById(member.getMemberId());
 
         // then
         assertThat(result).extracting("memberId", "money")
@@ -82,11 +80,10 @@ class MemberRepositoryTest {
                 .createStatement()
                 .execute("insert into member(member_id, money) values (\'" + member.getMemberId() + "\', " + member.getMoney() + ")");
 
-        final Connection connection = DriverManager.getConnection(url, username, password);
         member.setMoney(1000);
 
         // when
-        cut.update(connection, member);
+        cut.update(member);
 
         // then
         final ResultSet resultSet = DriverManager.getConnection(url, username, password)
@@ -107,10 +104,8 @@ class MemberRepositoryTest {
                 .createStatement()
                 .execute("insert into member(member_id, money) values (\'" + member.getMemberId() + "\', " + member.getMoney() + ")");
 
-        final Connection connection = DriverManager.getConnection(url, username, password);
-
         // when
-        cut.delete(connection, member.getMemberId());
+        cut.delete(member.getMemberId());
 
         // then
         final ResultSet resultSet = DriverManager.getConnection(url, username, password)
