@@ -1,0 +1,12 @@
+root = true
+
+[*.java]
+# palantir-java-format과 동일하게 공백 4칸 들여쓰기
+indent_style = space
+indent_size = 4
+tab_width = 4
+# 와일드카드(*) import 금지: 임계값을 사실상 도달 불가능한 값으로 올린다
+ij_java_class_count_to_use_import_on_demand = 999
+ij_java_names_count_to_use_import_on_demand = 999
+# 기본값(java.awt.*, javax.swing.*)을 비워 항상 와일드카드로 import되는 패키지를 없앤다
+ij_java_packages_to_use_import_on_demand =
