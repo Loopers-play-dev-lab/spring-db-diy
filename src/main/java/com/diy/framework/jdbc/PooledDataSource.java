@@ -3,7 +3,6 @@ package com.diy.framework.jdbc;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -16,9 +15,7 @@ public class PooledDataSource implements DataSource {
     private final long connectionTimeoutMs;
 
     public PooledDataSource(
-            String url,
-            String username,
-            String password,
+            DataSource dataSource,
             int poolSize,
             long connectionTimeoutMs
     ) throws SQLException {
@@ -26,7 +23,7 @@ public class PooledDataSource implements DataSource {
         this.connectionTimeoutMs = connectionTimeoutMs;
 
         for (int i = 0; i < poolSize; i++) {
-            pool.add(DriverManager.getConnection(url, username, password));
+            pool.add(dataSource.getConnection());
         }
     }
 

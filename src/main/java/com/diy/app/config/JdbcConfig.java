@@ -12,12 +12,12 @@ import java.sql.SQLException;
 public class JdbcConfig {
   @Bean
   public DataSource dataSource() throws SQLException {
-    return new PooledDataSource(
-      "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1",
-      "sa",
-      "",
-      5,
-      1000
+    DataSource driverManagerDataSource = new DriverManagerDataSource(
+        "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1",
+        "sa",
+        ""
     );
+
+    return new PooledDataSource(driverManagerDataSource, 5, 1000);
   }
 }
