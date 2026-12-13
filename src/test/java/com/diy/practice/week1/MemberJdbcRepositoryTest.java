@@ -16,8 +16,7 @@ import java.sql.Statement;
 import java.util.NoSuchElementException;
 
 import static com.diy.practice.week1.ConnectionConst.*;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 
 public class MemberJdbcRepositoryTest {
 
@@ -87,15 +86,15 @@ public class MemberJdbcRepositoryTest {
     void delete() throws Exception {
         repository.save(new Member("memberA", 10_000));
 
-        assertThat(repository.delete("memberA")).isEqualTo(1);
+        repository.delete("memberA");
         assertThatThrownBy(() -> repository.findById("memberA"))
                 .isInstanceOf(NoSuchElementException.class);
     }
 
     @Test
     @DisplayName("없는 회원을 delete 하면 예외 없이 0 을 반환한다")
-    void deleteNotFound() throws Exception {
-        assertThat(repository.delete("nobody")).isZero();
+    void deleteNotFound() {
+        assertThatNoException().isThrownBy(() -> repository.delete("nobody"));
     }
 
     @Test

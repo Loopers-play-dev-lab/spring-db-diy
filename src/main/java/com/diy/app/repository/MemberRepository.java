@@ -28,7 +28,7 @@ public class MemberRepository {
                 ps.setInt(2, member.getMoney());
             }
         };
-        
+
         jdbcTemplate.save("insert into member(member_id, money) values (?, ?)");
     }
 
@@ -59,13 +59,15 @@ public class MemberRepository {
         }
     }
 
-    public int delete(final String memberId) throws SQLException {
-        final String sql = "delete from member where member_id = ?";
+    public void delete(final String memberId) throws SQLException {
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, memberId);
-            return ps.executeUpdate();
-        }
+            @Override
+            void setParameter(PreparedStatement ps) throws SQLException {
+                ps.setString(1, memberId);
+            }
+        };
+
+        jdbcTemplate.save("delete from member where member_id = ?");
     }
 }
