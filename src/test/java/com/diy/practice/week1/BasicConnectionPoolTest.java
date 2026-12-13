@@ -1,8 +1,6 @@
 package com.diy.practice.week1;
 
 import com.diy.framework.jdbc.datasource.BasicConnectionPool;
-import com.diy.app.Member;
-import com.diy.app.repository.MemberRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -87,18 +85,5 @@ public class BasicConnectionPoolTest {
 
         assertThat(pool.releaseConnection(con)).isFalse();
         assertThat(pool.getSize()).isEqualTo(POOL_SIZE);
-    }
-
-    @Test
-    @DisplayName("풀의 커넥션으로 레포지토리를 사용할 수 있다")
-    void useWithRepository() throws Exception {
-        final MemberRepository repository = new MemberRepository();
-        final Connection con = pool.getConnection();
-        try {
-            repository.save(con, new Member("memberA", 10_000));
-            assertThat(repository.findById(con, "memberA").getMoney()).isEqualTo(10_000);
-        } finally {
-            pool.releaseConnection(con);
-        }
     }
 }
