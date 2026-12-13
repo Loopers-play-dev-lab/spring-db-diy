@@ -4,6 +4,7 @@ import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
+import com.diy.framework.jdbc.datasource.RowMapper;
 import org.h2.command.query.Select;
 
 import javax.annotation.Nullable;
@@ -44,22 +45,30 @@ public class MemberRepository {
     }
 
     public Member findById(final String memberId) throws SQLException {
+        PrepareStatementSetter pss = ps -> {
+            ps.setString(1, memberId);
+        };
+
+        RowMapper rowMapper = (RowMapper<Member>) rs -> {
+            if (rs.next()) {
+                return new Member(rs.getString("member_id"), rs.getInt("money"));
+            }
+            return null;
+        };
+
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
             @Override
             void setParameter(PreparedStatement ps) throws SQLException {
-                ps.setString(1, memberId);
+
             }
 
             @Override
             Member mapRow(ResultSet rs) throws SQLException {
-                if (rs.next()) {
-                    return new Member(rs.getString("member_id"), rs.getInt("money"));
-                }
                 return null;
             }
         };
 
-        return (Member) jdbcTemplate.findById("select member_id, money from member where member_id = ?");
+        return (Member) jdbcTemplate.findById("select member_id, money from member where member_id = ?", pss, rowMapper);
     }
 
     public void update(final Member member) throws SQLException {
