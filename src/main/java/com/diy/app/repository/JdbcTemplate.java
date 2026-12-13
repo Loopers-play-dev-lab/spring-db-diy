@@ -1,6 +1,7 @@
 package com.diy.app.repository;
 
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -19,6 +20,14 @@ public abstract class JdbcTemplate {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             setParameter(ps);
+            ps.executeUpdate();
+        }
+    }
+
+    public void executeUpdate(String sql, PrepareStatementSetter pss) throws SQLException {
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            pss.setParameter(ps);
             ps.executeUpdate();
         }
     }
