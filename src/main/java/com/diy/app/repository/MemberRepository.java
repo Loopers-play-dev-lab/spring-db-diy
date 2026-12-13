@@ -23,17 +23,13 @@ public class MemberRepository {
     public void save(final Member member) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
             @Override
-            String createQuery() {
-                return "insert into member(member_id, money) values (?, ?)";
-            }
-
-            @Override
             void setParameter(PreparedStatement ps) throws SQLException {
                 ps.setString(1, member.getMemberId());
                 ps.setInt(2, member.getMoney());
             }
         };
-        jdbcTemplate.save();
+        
+        jdbcTemplate.save("insert into member(member_id, money) values (?, ?)");
     }
 
     public Member findById(final String memberId) throws SQLException {
