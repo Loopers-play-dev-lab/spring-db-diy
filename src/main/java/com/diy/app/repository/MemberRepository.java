@@ -21,20 +21,21 @@ public class MemberRepository {
     }
 
     public void save(final Member member) throws SQLException {
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        jdbcTemplate.save(member, this);
-    }
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
+            @Override
+            String createQuery() {
+                return "insert into member(member_id, money) values (?, ?)";
+            }
 
-    @Nonnull
-    public String createQuery() {
-        return "insert into member(member_id, money) values (?, ?)";
+            @Override
+            void setParameter(Member member, PreparedStatement ps) throws SQLException {
+                ps.setString(1, member.getMemberId());
+                ps.setInt(2, member.getMoney());
+            }
+        };
+        jdbcTemplate.save(member);
     }
-
-    public void setParameter(Member member, PreparedStatement ps) throws SQLException {
-        ps.setString(1, member.getMemberId());
-        ps.setInt(2, member.getMoney());
-    }
-
+    
     public Member findById(final String memberId) throws SQLException {
         final String sql = "select member_id, money from member where member_id = ?";
 

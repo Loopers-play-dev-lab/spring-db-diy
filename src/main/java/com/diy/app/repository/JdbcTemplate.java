@@ -7,7 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-public class JdbcTemplate {
+public abstract class JdbcTemplate {
 
     private final DataSource dataSource;
 
@@ -15,13 +15,16 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public void save(final Member member, MemberRepository memberRepository) throws SQLException {
-        final String sql = memberRepository.createQuery();
+    public void save(final Member member) throws SQLException {
+        final String sql = createQuery();
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            memberRepository.setParameter(member, ps);
+            setParameter(member, ps);
             ps.executeUpdate();
         }
     }
+
+    abstract String createQuery();
+    abstract void setParameter(Member member, PreparedStatement ps) throws SQLException;
 }
