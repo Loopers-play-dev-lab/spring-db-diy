@@ -23,16 +23,21 @@ public class MemberRepository {
     }
 
     public Member save(Member member) {
-        try (Connection conn = dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(INSERT_SQL)) {
-            ps.setString(1, member.getMemberId());
-            ps.setInt(2, member.getMoney());
-            ps.executeUpdate();
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
+            @Override
+            protected String createQuery() {
+                return INSERT_SQL;
+            }
 
-            return member;
-        } catch (SQLException e) {
-            throw new DataAccessException("Failed to save member ID: " + member.getMemberId(), e);
-        }
+            @Override
+            protected void setValues(Member member, PreparedStatement ps) throws SQLException {
+                ps.setString(1, member.getMemberId());
+                ps.setInt(2, member.getMoney());
+            }
+        };
+        jdbcTemplate.update(member);
+
+        return member;
     }
 
     public Optional<Member> findById(String memberId) {
@@ -52,15 +57,21 @@ public class MemberRepository {
     }
 
     public void update(Member member) {
-        try (Connection conn = dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(UPDATE_SQL)) {
-            ps.setInt(1, member.getMoney());
-            ps.setString(2, member.getMemberId());
-            if (ps.executeUpdate() == 0) {
-                throw new DataAccessException("No member to update with ID: " + member.getMemberId());
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
+            @Override
+            protected String createQuery() {
+                return UPDATE_SQL;
             }
-        } catch (SQLException e) {
-            throw new DataAccessException("Failed to update member ID: " + member.getMemberId(), e);
+
+            @Override
+            protected void setValues(Member member, PreparedStatement ps) throws SQLException {
+                ps.setInt(1, member.getMoney());
+                ps.setString(2, member.getMemberId());
+            }
+        };
+
+        if (jdbcTemplate.update(member) == 0) {
+            throw new DataAccessException("No member to update with ID: " + member.getMemberId());
         }
     }
 
