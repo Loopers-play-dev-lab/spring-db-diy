@@ -1,0 +1,24 @@
+package com.diy.app.config;
+
+import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.PooledDataSource;
+import com.diy.framework.context.annotation.Bean;
+import com.diy.framework.context.annotation.Component;
+
+import java.sql.SQLException;
+
+
+@Component
+public class JdbcConfig {
+  @Bean
+  public DataSource dataSource() throws SQLException {
+    DataSource driverManagerDataSource = new DriverManagerDataSource(
+        "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1",
+        "sa",
+        ""
+    );
+
+    return new PooledDataSource(driverManagerDataSource, 5, 1000);
+  }
+}
