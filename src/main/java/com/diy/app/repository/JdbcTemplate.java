@@ -4,6 +4,7 @@ import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
 import com.diy.framework.jdbc.datasource.RowMapper;
 
+import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,20 +27,12 @@ public class JdbcTemplate {
     }
 
     public void executeUpdate(String sql, Object... parameters) throws SQLException {
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        PrepareStatementSetter pss = createPrepareStatementSetter(parameters);
 
-            int parameterIndex = 1;
-            for(Object param : parameters) {
-                ps.setObject(parameterIndex, param);
-                parameterIndex++;
-            }
-
-            ps.executeUpdate();
-        }
+        executeUpdate(sql, pss);
     }
 
-    public <T> T executeQuery(String sql, PrepareStatementSetter pss, RowMapper<T> rm) throws SQLException {
+    public <T> T executeQuery(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -54,21 +47,18 @@ public class JdbcTemplate {
     }
 
     public <T> T executeQuery(String sql, RowMapper<T> rm, Object... parameters) throws SQLException {
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+        PrepareStatementSetter pss = createPrepareStatementSetter(parameters);
+        return executeQuery(sql, rm, pss);
+    }
 
+    @Nonnull
+    private static PrepareStatementSetter createPrepareStatementSetter(Object[] parameters) {
+        return ps -> {
             int parameterIndex = 1;
             for(Object param : parameters) {
                 ps.setObject(parameterIndex, param);
                 parameterIndex++;
             }
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if(!rs.next()) {
-                    return null;
-                }
-                return rm.mapRow(rs);
-            }
-        }
+        };
     }
 }
