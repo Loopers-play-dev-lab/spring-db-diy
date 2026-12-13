@@ -9,11 +9,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public abstract class JdbcTemplate {
+public class JdbcTemplate<T> {
 
     private final DataSource dataSource;
 
-    protected JdbcTemplate(DataSource dataSource) {
+    public JdbcTemplate(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
@@ -25,30 +25,17 @@ public abstract class JdbcTemplate {
         }
     }
 
-    public Object findById(String sql) throws SQLException {
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            setParameter(ps);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                return mapRow(rs);
-            }
-        }
-    }
-
-
-    public Object findById(String sql, PrepareStatementSetter pss, RowMapper rm) throws SQLException {
+    public T executeQuery(String sql, PrepareStatementSetter pss, RowMapper<T> rm) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
 
             try (ResultSet rs = ps.executeQuery()) {
+                if(!rs.next()) {
+                    return null;
+                }
                 return rm.mapRow(rs);
             }
         }
     }
-
-    abstract void setParameter(PreparedStatement ps) throws SQLException;
-
-    abstract Object mapRow(ResultSet rs) throws SQLException;
 }

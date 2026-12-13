@@ -5,14 +5,8 @@ import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
 import com.diy.framework.jdbc.datasource.RowMapper;
-import org.h2.command.query.Select;
 
-import javax.annotation.Nullable;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.NoSuchElementException;
 
 @Component
 public class MemberRepository {
@@ -29,18 +23,7 @@ public class MemberRepository {
             ps.setInt(2, member.getMoney());
         };
 
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
-            @Override
-            void setParameter(PreparedStatement ps) throws SQLException {
-
-            }
-
-            @Override
-            Object mapRow(ResultSet rs) throws SQLException {
-                return null;
-            }
-        };
-
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.executeUpdate("insert into member(member_id, money) values (?, ?)", pss);
     }
 
@@ -49,26 +32,10 @@ public class MemberRepository {
             ps.setString(1, memberId);
         };
 
-        RowMapper rowMapper = (RowMapper<Member>) rs -> {
-            if (rs.next()) {
-                return new Member(rs.getString("member_id"), rs.getInt("money"));
-            }
-            return null;
-        };
+        RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
 
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
-            @Override
-            void setParameter(PreparedStatement ps) throws SQLException {
-
-            }
-
-            @Override
-            Member mapRow(ResultSet rs) throws SQLException {
-                return null;
-            }
-        };
-
-        return (Member) jdbcTemplate.findById("select member_id, money from member where member_id = ?", pss, rowMapper);
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        return (Member) jdbcTemplate.executeQuery("select member_id, money from member where member_id = ?", pss, rowMapper);
     }
 
     public void update(final Member member) throws SQLException {
@@ -77,19 +44,7 @@ public class MemberRepository {
             ps.setString(2, member.getMemberId());
         };
 
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
-
-            @Override
-            void setParameter(PreparedStatement ps) throws SQLException {
-
-            }
-
-            @Override
-            Object mapRow(ResultSet rs) throws SQLException {
-                return null;
-            }
-        };
-
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.executeUpdate("update member set money = ? where member_id = ?", pss);
     }
 
@@ -98,18 +53,7 @@ public class MemberRepository {
             ps.setString(1, memberId);
         };
 
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
-
-            @Override
-            void setParameter(PreparedStatement ps) throws SQLException {
-            }
-
-            @Override
-            Object mapRow(ResultSet rs) throws SQLException {
-                return null;
-            }
-        };
-
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.executeUpdate("delete from member where member_id = ?", pss);
     }
 }
