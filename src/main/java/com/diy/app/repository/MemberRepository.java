@@ -3,10 +3,10 @@ package com.diy.app.repository;
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
 import com.diy.framework.jdbc.datasource.RowMapper;
 
 import java.sql.SQLException;
+import java.util.List;
 
 @Component
 public class MemberRepository {
@@ -36,5 +36,11 @@ public class MemberRepository {
     public void delete(final String memberId) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         jdbcTemplate.executeUpdate("delete from member where member_id = ?", memberId);
+    }
+
+    public List<Member> findAll() throws SQLException {
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
+        return jdbcTemplate.list("select * from member", rowMapper);
     }
 }

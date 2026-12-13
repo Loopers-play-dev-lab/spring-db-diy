@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 import static com.diy.practice.week1.ConnectionConst.*;
 import static org.assertj.core.api.Assertions.*;
@@ -93,6 +94,39 @@ public class MemberJdbcRepositoryTest {
     @DisplayName("없는 회원을 delete 하면 예외 없이 0 을 반환한다")
     void deleteNotFound() {
         assertThatNoException().isThrownBy(() -> repository.delete("nobody"));
+    }
+
+    @Test
+    @DisplayName("findAll - 저장된 모든 회원을 반환한다")
+    void findAll() throws Exception {
+        repository.save(new Member("memberA", 10_000));
+        repository.save(new Member("memberB", 20_000));
+        repository.save(new Member("memberC", 30_000));
+
+        final List<Member> members = repository.findAll();
+
+        assertThat(members)
+                .extracting(Member::getMemberId, Member::getMoney)
+                .containsExactlyInAnyOrder(
+                        tuple("memberA", 10_000),
+                        tuple("memberB", 20_000),
+                        tuple("memberC", 30_000));
+    }
+
+    @Test
+    @DisplayName("findAll - 회원이 없으면 빈 리스트를 반환한다")
+    void findAllEmpty() throws Exception {
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("findAll - 풀 크기보다 많이 호출해도 커넥션이 반납되어 계속 동작한다")
+    void findAllReleasesConnection() throws Exception {
+        repository.save(new Member("memberA", 10_000));
+
+        for (int i = 0; i < 50; i++) {
+            assertThat(repository.findAll()).hasSize(1);
+        }
     }
 
     @Test

@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class JdbcTemplate {
 
@@ -27,9 +29,7 @@ public class JdbcTemplate {
     }
 
     public void executeUpdate(String sql, Object... parameters) throws SQLException {
-        PrepareStatementSetter pss = createPrepareStatementSetter(parameters);
-
-        executeUpdate(sql, pss);
+        executeUpdate(sql, createPrepareStatementSetter(parameters));
     }
 
     public <T> T executeQuery(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
@@ -46,9 +46,43 @@ public class JdbcTemplate {
         }
     }
 
+    public <T> List<T> list(String sql, RowMapper<T> rm) throws SQLException {
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            try (ResultSet rs = ps.executeQuery()) {
+                List<T> result = new ArrayList<>();
+                while (rs.next()) {
+                    result.add(rm.mapRow(rs));
+                }
+
+                return result;
+            }
+        }
+    }
+
+    public <T> List<T> list(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            pss.setParameter(ps);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                List<T> result = new ArrayList<>();
+                while (rs.next()) {
+                    result.add(rm.mapRow(rs));
+                }
+
+                return result;
+            }
+        }
+    }
+
+    public <T> List<T> list(String sql, RowMapper<T> rm, Object... parameters) throws SQLException {
+        return list(sql, rm, createPrepareStatementSetter(parameters));
+    }
+
     public <T> T executeQuery(String sql, RowMapper<T> rm, Object... parameters) throws SQLException {
-        PrepareStatementSetter pss = createPrepareStatementSetter(parameters);
-        return executeQuery(sql, rm, pss);
+        return executeQuery(sql, rm, createPrepareStatementSetter(parameters));
     }
 
     @Nonnull
