@@ -17,7 +17,7 @@ class MemberRepositoryTest {
 
   @BeforeEach
   void setUp() throws Exception {
-    ApplicationContext context = new ApplicationContext("com.diy.app");
+    ApplicationContext context = new ApplicationContext("com.diy.app", "com.diy.framework.jdbc");
     context.initialize();
     repository = context.getBean(MemberRepository.class);
     dataSource = context.getBean(DataSource.class);
