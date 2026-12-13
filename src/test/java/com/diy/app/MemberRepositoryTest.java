@@ -1,5 +1,6 @@
 package com.diy.app;
 
+import static org.assertj.core.api.Assertions.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -58,6 +59,20 @@ class MemberRepositoryTest {
         assertThatExceptionOfType(DataAccessException.class)
                 .isThrownBy(() -> memberRepository.save(new Member("memberA", 2000)))
                 .withCauseInstanceOf(SQLException.class);
+    }
+
+    @Test
+    void findAll() {
+        assertThat(memberRepository.findAll()).isEmpty();
+
+        Member memberA = new Member("memberA", 1000);
+        memberRepository.save(memberA);
+        Member memberB = new Member("memberB", 2000);
+        memberRepository.save(memberB);
+
+        assertThat(memberRepository.findAll())
+                .usingRecursiveFieldByFieldElementComparator()
+                .containsExactlyInAnyOrder(memberA, memberB);
     }
 
     @Test

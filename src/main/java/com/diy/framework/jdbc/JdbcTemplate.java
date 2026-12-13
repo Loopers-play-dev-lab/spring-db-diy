@@ -1,7 +1,5 @@
-package com.diy.app;
+package com.diy.framework.jdbc;
 
-import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -13,11 +11,10 @@ public abstract class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public int update(Member member) {
-        String sql = createQuery();
+    public int update(String sql) {
         try (Connection conn = dataSource.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
-            setValues(member, ps);
+            setValues(ps);
 
             return ps.executeUpdate();
         } catch (SQLException e) {
@@ -25,7 +22,5 @@ public abstract class JdbcTemplate {
         }
     }
 
-    protected abstract String createQuery();
-
-    protected abstract void setValues(Member member, PreparedStatement ps) throws SQLException;
+    protected abstract void setValues(PreparedStatement ps) throws SQLException;
 }
