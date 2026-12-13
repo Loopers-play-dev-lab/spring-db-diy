@@ -9,7 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class JdbcTemplate<T> {
+public class JdbcTemplate {
 
     private final DataSource dataSource;
 
@@ -25,7 +25,7 @@ public class JdbcTemplate<T> {
         }
     }
 
-    public T executeQuery(String sql, PrepareStatementSetter pss, RowMapper<T> rm) throws SQLException {
+    public <T> T executeQuery(String sql, PrepareStatementSetter pss, RowMapper<T> rm) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
