@@ -53,6 +53,14 @@ public class PooledDataSource implements DataSource {
                         return null;
                     }
 
+                    if (method.getName().equals("isClosed") && method.getParameterCount() == 0) {
+                        return returned.get() || physicalConnection.isClosed();
+                    }
+
+                    if (returned.get()) {
+                        throw new SQLException("이미 풀에 반환된 커넥션입니다.");
+                    }
+
                     try {
                         return method.invoke(physicalConnection, args);
                     } catch (InvocationTargetException e) {
