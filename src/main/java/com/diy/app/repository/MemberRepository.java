@@ -2,6 +2,7 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.RowMapper;
 

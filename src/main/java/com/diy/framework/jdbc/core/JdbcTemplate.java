@@ -1,4 +1,4 @@
-package com.diy.app.repository;
+package com.diy.framework.jdbc.core;
 
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
