@@ -2,8 +2,10 @@ package com.diy.practice.week1;
 
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.jdbc.datasource.BasicConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,17 +21,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class MemberJdbcRepositoryTest {
 
-    private MemberRepository repository;
+    private static DataSource dataSource;
+    private static MemberRepository repository;
 
-    @BeforeEach
-    void setUp() throws Exception {
-        final DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
-
-        initSchema(dataSource);
+    @BeforeAll
+    static void initPool() throws Exception {
+        dataSource = new BasicConnectionPool(new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD));
         repository = new MemberRepository(dataSource);
     }
 
-    private void initSchema(final DataSource dataSource) throws SQLException {
+    @BeforeEach
+    void resetSchema() throws Exception {
         try (Connection con = dataSource.getConnection();
              Statement st = con.createStatement()) {
             st.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
