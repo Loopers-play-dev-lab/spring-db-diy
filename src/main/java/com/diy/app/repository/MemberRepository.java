@@ -28,7 +28,7 @@ public class MemberRepository {
             }
         };
 
-        jdbcTemplate.save("insert into member(member_id, money) values (?, ?)");
+        jdbcTemplate.executeUpdate("insert into member(member_id, money) values (?, ?)");
     }
 
     public Member findById(final String memberId) throws SQLException {
@@ -57,7 +57,7 @@ public class MemberRepository {
             }
         };
 
-        jdbcTemplate.save("update member set money = ? where member_id = ?");
+        jdbcTemplate.executeUpdate("update member set money = ? where member_id = ?");
     }
 
     public void delete(final String memberId) throws SQLException {
@@ -69,6 +69,6 @@ public class MemberRepository {
             }
         };
 
-        jdbcTemplate.save("delete from member where member_id = ?");
+        jdbcTemplate.executeUpdate("delete from member where member_id = ?");
     }
 }

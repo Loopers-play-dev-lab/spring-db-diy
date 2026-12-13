@@ -1,6 +1,5 @@
 package com.diy.app.repository;
 
-import com.diy.app.Member;
 import com.diy.framework.jdbc.datasource.DataSource;
 
 import java.sql.Connection;
@@ -15,7 +14,7 @@ public abstract class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public void save(String sql) throws SQLException {
+    public void executeUpdate(String sql) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             setParameter(ps);
