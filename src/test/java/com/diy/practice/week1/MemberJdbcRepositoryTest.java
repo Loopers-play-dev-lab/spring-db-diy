@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.util.NoSuchElementException;
 
 import static com.diy.practice.week1.ConnectionConst.*;
 import static org.assertj.core.api.Assertions.*;
@@ -49,10 +48,9 @@ public class MemberJdbcRepositoryTest {
     }
 
     @Test
-    @DisplayName("없는 회원을 조회하면 NoSuchElementException 이 발생한다")
-    void findByIdNotFound() {
-        assertThatThrownBy(() -> repository.findById("nobody"))
-                .isInstanceOf(NoSuchElementException.class);
+    @DisplayName("없는 회원을 조회하면 null을 반환한다")
+    void findByIdNotFound() throws SQLException {
+        assertThat(repository.findById("nobody")).isNull();
     }
 
     @Test
@@ -87,8 +85,8 @@ public class MemberJdbcRepositoryTest {
         repository.save(new Member("memberA", 10_000));
 
         repository.delete("memberA");
-        assertThatThrownBy(() -> repository.findById("memberA"))
-                .isInstanceOf(NoSuchElementException.class);
+
+        assertThat(repository.findById("memberA")).isNull();
     }
 
     @Test
@@ -102,7 +100,6 @@ public class MemberJdbcRepositoryTest {
     void sqlInjection() throws Exception {
         repository.save(new Member("memberA", 10_000));
 
-        assertThatThrownBy(() -> repository.findById("x' or '1'='1"))
-                .isInstanceOf(NoSuchElementException.class);
+        assertThat(repository.findById("x' or '1'='1")).isNull();
     }
 }

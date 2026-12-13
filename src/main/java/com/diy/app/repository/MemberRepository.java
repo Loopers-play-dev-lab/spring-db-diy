@@ -4,6 +4,7 @@ import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
 
+import javax.annotation.Nullable;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -36,15 +37,24 @@ public class MemberRepository {
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, memberId);
+            setParameter(memberId, ps);
 
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return new Member(rs.getString("member_id"), rs.getInt("money"));
-                }
-                throw new NoSuchElementException("member not found: " + memberId);
+                return mapRow(rs);
             }
         }
+    }
+
+    public void setParameter(String memberId, PreparedStatement ps) throws SQLException {
+        ps.setString(1, memberId);
+    }
+
+    @Nullable
+    private static Member mapRow(ResultSet rs) throws SQLException {
+        if (rs.next()) {
+            return new Member(rs.getString("member_id"), rs.getInt("money"));
+        }
+        return null;
     }
 
     public void update(final Member member) throws SQLException {
