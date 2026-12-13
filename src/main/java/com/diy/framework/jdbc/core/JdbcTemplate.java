@@ -20,7 +20,7 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    private void executeUpdate(String sql, PrepareStatementSetter pss) throws SQLException {
+    private void update(String sql, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -28,12 +28,12 @@ public class JdbcTemplate {
         }
     }
 
-    public void executeUpdate(String sql, Object... parameters) throws SQLException {
-        executeUpdate(sql, createPrepareStatementSetter(parameters));
+    public void update(String sql, Object... args) throws SQLException {
+        update(sql, createPrepareStatementSetter(args));
     }
 
-    public <T> T executeQuery(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
-        List<T> list = list(sql, rm, pss);
+    public <T> T queryForObject(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+        List<T> list = query(sql, rm, pss);
         if (list.isEmpty()) {
             return null;
         }
@@ -41,7 +41,7 @@ public class JdbcTemplate {
         return list.getFirst();
     }
 
-    public <T> List<T> list(String sql, RowMapper<T> rm) throws SQLException {
+    public <T> List<T> query(String sql, RowMapper<T> rm) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -56,7 +56,7 @@ public class JdbcTemplate {
         }
     }
 
-    private <T> List<T> list(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+    private <T> List<T> query(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -72,12 +72,12 @@ public class JdbcTemplate {
         }
     }
 
-    public <T> List<T> list(String sql, RowMapper<T> rm, Object... parameters) throws SQLException {
-        return list(sql, rm, createPrepareStatementSetter(parameters));
+    public <T> List<T> query(String sql, RowMapper<T> rm, Object... args) throws SQLException {
+        return query(sql, rm, createPrepareStatementSetter(args));
     }
 
-    public <T> T executeQuery(String sql, RowMapper<T> rm, Object... parameters) throws SQLException {
-        return executeQuery(sql, rm, createPrepareStatementSetter(parameters));
+    public <T> T queryForObject(String sql, RowMapper<T> rm, Object... args) throws SQLException {
+        return queryForObject(sql, rm, createPrepareStatementSetter(args));
     }
 
     @Nonnull

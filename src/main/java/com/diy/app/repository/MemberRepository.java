@@ -20,28 +20,28 @@ public class MemberRepository {
 
     public void save(final Member member) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        jdbcTemplate.executeUpdate("insert into member(member_id, money) values (?, ?)", member.getMemberId(), member.getMoney());
+        jdbcTemplate.update("insert into member(member_id, money) values (?, ?)", member.getMemberId(), member.getMoney());
     }
 
     public Member findById(final String memberId) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
-        return (Member) jdbcTemplate.executeQuery("select member_id, money from member where member_id = ?", rowMapper, memberId);
+        return (Member) jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?", rowMapper, memberId);
     }
 
     public void update(final Member member) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        jdbcTemplate.executeUpdate("update member set money = ? where member_id = ?", member.getMoney(), member.getMemberId());
+        jdbcTemplate.update("update member set money = ? where member_id = ?", member.getMoney(), member.getMemberId());
     }
 
     public void delete(final String memberId) throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        jdbcTemplate.executeUpdate("delete from member where member_id = ?", memberId);
+        jdbcTemplate.update("delete from member where member_id = ?", memberId);
     }
 
     public List<Member> findAll() throws SQLException {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
-        return jdbcTemplate.list("select * from member", rowMapper);
+        return jdbcTemplate.query("select * from member", rowMapper);
     }
 }
