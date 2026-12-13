@@ -28,13 +28,18 @@ public class MemberRepository {
                 ps.setString(1, member.getMemberId());
                 ps.setInt(2, member.getMoney());
             }
+
+            @Override
+            Object mapRow(ResultSet rs) throws SQLException {
+                return null;
+            }
         };
 
         jdbcTemplate.executeUpdate("insert into member(member_id, money) values (?, ?)");
     }
 
     public Member findById(final String memberId) throws SQLException {
-        SelectJdbcTemplate selectJdbcTemplate = new SelectJdbcTemplate(dataSource) {
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
             @Override
             void setParameter(PreparedStatement ps) throws SQLException {
                 ps.setString(1, memberId);
@@ -49,7 +54,7 @@ public class MemberRepository {
             }
         };
 
-        return (Member) selectJdbcTemplate.findById("select member_id, money from member where member_id = ?");
+        return (Member) jdbcTemplate.findById("select member_id, money from member where member_id = ?");
     }
 
     public void update(final Member member) throws SQLException {
@@ -59,6 +64,11 @@ public class MemberRepository {
             void setParameter(PreparedStatement ps) throws SQLException {
                 ps.setInt(1, member.getMoney());
                 ps.setString(2, member.getMemberId());
+            }
+
+            @Override
+            Object mapRow(ResultSet rs) throws SQLException {
+                return null;
             }
         };
 
@@ -71,6 +81,11 @@ public class MemberRepository {
             @Override
             void setParameter(PreparedStatement ps) throws SQLException {
                 ps.setString(1, memberId);
+            }
+
+            @Override
+            Object mapRow(ResultSet rs) throws SQLException {
+                return null;
             }
         };
 

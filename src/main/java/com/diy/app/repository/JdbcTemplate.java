@@ -4,6 +4,7 @@ import com.diy.framework.jdbc.datasource.DataSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public abstract class JdbcTemplate {
@@ -22,5 +23,18 @@ public abstract class JdbcTemplate {
         }
     }
 
+    public Object findById(String sql) throws SQLException {
+        try (Connection con = dataSource.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            setParameter(ps);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return mapRow(rs);
+            }
+        }
+    }
+
     abstract void setParameter(PreparedStatement ps) throws SQLException;
+
+    abstract Object mapRow(ResultSet rs) throws SQLException;
 }
