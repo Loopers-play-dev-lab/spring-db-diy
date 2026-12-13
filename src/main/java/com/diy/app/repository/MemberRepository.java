@@ -4,6 +4,7 @@ import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
 
+import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,14 +21,18 @@ public class MemberRepository {
     }
 
     public void save(final Member member) throws SQLException {
-        final String sql = "insert into member(member_id, money) values (?, ?)";
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        jdbcTemplate.save(member, this);
+    }
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, member.getMemberId());
-            ps.setInt(2, member.getMoney());
-            ps.executeUpdate();
-        }
+    @Nonnull
+    public String createQuery() {
+        return "insert into member(member_id, money) values (?, ?)";
+    }
+
+    public void setParameter(Member member, PreparedStatement ps) throws SQLException {
+        ps.setString(1, member.getMemberId());
+        ps.setInt(2, member.getMoney());
     }
 
     public Member findById(final String memberId) throws SQLException {
