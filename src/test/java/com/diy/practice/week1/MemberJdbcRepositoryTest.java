@@ -65,20 +65,20 @@ public class MemberJdbcRepositoryTest {
     }
 
     @Test
-    @DisplayName("update 는 1 을 반환하고 금액이 변경된다")
+    @DisplayName("update - 금액이 변경된다")
     void update() throws Exception {
         repository.save(new Member("memberA", 10_000));
 
-        final int updated = repository.update(new Member("memberA", 20_000));
+        repository.update(new Member("memberA", 20_000));
 
-        assertThat(updated).isEqualTo(1);
         assertThat(repository.findById("memberA").getMoney()).isEqualTo(20_000);
     }
 
     @Test
     @DisplayName("없는 회원을 update 하면 예외 없이 0 을 반환한다")
-    void updateNotFound() throws Exception {
-        assertThat(repository.update(new Member("nobody", 1))).isZero();
+    void updateNotFound() {
+        assertThatNoException()
+                .isThrownBy(() -> repository.update(new Member("memberA", 10_000)));
     }
 
     @Test

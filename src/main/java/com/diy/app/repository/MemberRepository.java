@@ -4,7 +4,6 @@ import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
 
-import javax.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -48,15 +47,17 @@ public class MemberRepository {
         }
     }
 
-    public int update(final Member member) throws SQLException {
-        final String sql = "update member set money = ? where member_id = ?";
+    public void update(final Member member) throws SQLException {
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource) {
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, member.getMoney());
-            ps.setString(2, member.getMemberId());
-            return ps.executeUpdate();
-        }
+            @Override
+            void setParameter(PreparedStatement ps) throws SQLException {
+                ps.setInt(1, member.getMoney());
+                ps.setString(2, member.getMemberId());
+            }
+        };
+
+        jdbcTemplate.save("update member set money = ? where member_id = ?");
     }
 
     public void delete(final String memberId) throws SQLException {
