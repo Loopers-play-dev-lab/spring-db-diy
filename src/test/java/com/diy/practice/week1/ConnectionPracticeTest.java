@@ -1,7 +1,7 @@
 package com.diy.practice.week1;
 
-import com.diy.app.DataSource;
-import com.diy.app.DriverManagerDataSource;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

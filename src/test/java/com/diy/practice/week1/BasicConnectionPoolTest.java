@@ -1,6 +1,6 @@
 package com.diy.practice.week1;
 
-import com.diy.app.BasicConnectionPool;
+import com.diy.framework.jdbc.datasource.BasicConnectionPool;
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
 import org.junit.jupiter.api.AfterEach;
