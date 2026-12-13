@@ -16,7 +16,7 @@ public abstract class SelectJdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public Member findById(String sql) throws SQLException {
+    public Object findById(String sql) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             setParameter(ps);
@@ -29,5 +29,5 @@ public abstract class SelectJdbcTemplate {
 
     abstract void setParameter(PreparedStatement ps) throws SQLException;
 
-    abstract Member mapRow(ResultSet rs) throws SQLException;
+    abstract Object mapRow(ResultSet rs) throws SQLException;
 }
