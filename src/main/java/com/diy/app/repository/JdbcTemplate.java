@@ -20,7 +20,7 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public void executeUpdate(String sql, PrepareStatementSetter pss) throws SQLException {
+    private void executeUpdate(String sql, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -33,17 +33,12 @@ public class JdbcTemplate {
     }
 
     public <T> T executeQuery(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            pss.setParameter(ps);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if(!rs.next()) {
-                    return null;
-                }
-                return rm.mapRow(rs);
-            }
+        List<T> list = list(sql, rm, pss);
+        if (list.isEmpty()) {
+            return null;
         }
+
+        return list.getFirst();
     }
 
     public <T> List<T> list(String sql, RowMapper<T> rm) throws SQLException {
@@ -61,7 +56,7 @@ public class JdbcTemplate {
         }
     }
 
-    public <T> List<T> list(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+    private <T> List<T> list(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
