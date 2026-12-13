@@ -1,6 +1,7 @@
 package com.diy.app.config;
 
 import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.PooledDataSource;
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
