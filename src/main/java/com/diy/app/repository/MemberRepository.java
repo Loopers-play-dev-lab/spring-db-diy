@@ -49,8 +49,7 @@ public class MemberRepository {
             }
         };
 
-        final String sql = "select member_id, money from member where member_id = ?";
-        return (Member) selectJdbcTemplate.findById(sql);
+        return (Member) selectJdbcTemplate.findById("select member_id, money from member where member_id = ?");
     }
 
     public void update(final Member member) throws SQLException {
