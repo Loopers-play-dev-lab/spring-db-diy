@@ -15,16 +15,16 @@ public abstract class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    public void save(final Member member) throws SQLException {
+    public void save() throws SQLException {
         final String sql = createQuery();
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
-            setParameter(member, ps);
+            setParameter(ps);
             ps.executeUpdate();
         }
     }
 
     abstract String createQuery();
-    abstract void setParameter(Member member, PreparedStatement ps) throws SQLException;
+    abstract void setParameter(PreparedStatement ps) throws SQLException;
 }

@@ -28,14 +28,14 @@ public class MemberRepository {
             }
 
             @Override
-            void setParameter(Member member, PreparedStatement ps) throws SQLException {
+            void setParameter(PreparedStatement ps) throws SQLException {
                 ps.setString(1, member.getMemberId());
                 ps.setInt(2, member.getMoney());
             }
         };
-        jdbcTemplate.save(member);
+        jdbcTemplate.save();
     }
-    
+
     public Member findById(final String memberId) throws SQLException {
         final String sql = "select member_id, money from member where member_id = ?";
 
