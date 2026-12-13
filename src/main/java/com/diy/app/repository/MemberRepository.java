@@ -3,6 +3,7 @@ package com.diy.app.repository;
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
+import org.h2.command.query.Select;
 
 import javax.annotation.Nullable;
 import java.sql.Connection;
@@ -33,28 +34,23 @@ public class MemberRepository {
     }
 
     public Member findById(final String memberId) throws SQLException {
-        final String sql = "select member_id, money from member where member_id = ?";
-
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            setParameter(memberId, ps);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                return mapRow(rs);
+        SelectJdbcTemplate selectJdbcTemplate = new SelectJdbcTemplate(dataSource) {
+            @Override
+            void setParameter(PreparedStatement ps) throws SQLException {
+                ps.setString(1, memberId);
             }
-        }
-    }
 
-    public void setParameter(String memberId, PreparedStatement ps) throws SQLException {
-        ps.setString(1, memberId);
-    }
+            @Override
+            Member mapRow(ResultSet rs) throws SQLException {
+                if (rs.next()) {
+                    return new Member(rs.getString("member_id"), rs.getInt("money"));
+                }
+                return null;
+            }
+        };
 
-    @Nullable
-    private static Member mapRow(ResultSet rs) throws SQLException {
-        if (rs.next()) {
-            return new Member(rs.getString("member_id"), rs.getInt("money"));
-        }
-        return null;
+        final String sql = "select member_id, money from member where member_id = ?";
+        return selectJdbcTemplate.findById(sql);
     }
 
     public void update(final Member member) throws SQLException {
