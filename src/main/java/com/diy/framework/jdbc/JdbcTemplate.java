@@ -42,18 +42,10 @@ public class JdbcTemplate {
     }
 
     public Object queryForObject(String sql, PreparedStatementSetter pss, RowMapper rowMapper) {
-        try (Connection conn = this.dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-            pss.setValues(ps);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rowMapper.mapRow(rs);
-                }
-                return null;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException(e);
+        List result = query(sql, pss, rowMapper);
+        if (result.isEmpty()) {
+            return null;
         }
+        return result.getFirst();
     }
 }
