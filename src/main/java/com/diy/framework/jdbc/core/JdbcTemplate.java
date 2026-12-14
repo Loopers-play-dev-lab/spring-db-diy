@@ -50,10 +50,10 @@ public class JdbcTemplate {
     public <T> T queryOne(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
         List<T> list = query(creator, rowMapper);
         if (list.isEmpty()) {
-            throw new NoSuchElementException("no data found for member id");
+            throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
         }
         if (list.size() > 1) {
-            throw new IllegalStateException("more than one data found for member id");
+            throw new IllegalStateException("조회 결과가 단건이 아닌 " + list.size() + "건으로 다건 조회입니다.");
         }
         return list.get(0);
     }
