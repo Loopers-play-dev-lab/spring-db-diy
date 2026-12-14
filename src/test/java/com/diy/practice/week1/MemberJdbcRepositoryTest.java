@@ -2,6 +2,7 @@ package com.diy.practice.week1;
 
 import com.diy.app.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.BasicConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
@@ -10,9 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 import static com.diy.practice.week1.ConnectionConst.*;
@@ -20,21 +19,19 @@ import static org.assertj.core.api.Assertions.*;
 
 public class MemberJdbcRepositoryTest {
 
-    private static DataSource dataSource;
     private static MemberRepository repository;
+    private static JdbcTemplate jdbcTemplate;
 
     @BeforeAll
     static void initPool() throws Exception {
-        dataSource = new BasicConnectionPool(new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD));
-        repository = new MemberRepository(dataSource);
+        DataSource dataSource = new BasicConnectionPool(new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD));
+        jdbcTemplate = new JdbcTemplate(dataSource);
+        repository = new MemberRepository(jdbcTemplate);
     }
 
     @BeforeEach
     void resetSchema() throws Exception {
-        try (Connection con = dataSource.getConnection();
-             Statement st = con.createStatement()) {
-            st.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        }
+        jdbcTemplate.update("RUNSCRIPT FROM 'classpath:schema.sql'");
     }
 
     @Test

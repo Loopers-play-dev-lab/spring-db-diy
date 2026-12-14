@@ -20,16 +20,16 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    private void update(String sql, PrepareStatementSetter pss) throws SQLException {
+    private int update(String sql, PrepareStatementSetter pss) throws SQLException {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
-            ps.executeUpdate();
+            return ps.executeUpdate();
         }
     }
 
-    public void update(String sql, Object... args) throws SQLException {
-        update(sql, createPrepareStatementSetter(args));
+    public int update(String sql, Object... args) throws SQLException {
+        return update(sql, createPrepareStatementSetter(args));
     }
 
     public <T> T queryForObject(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
