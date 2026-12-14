@@ -3,6 +3,7 @@ package com.diy.app.config;
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.core.JdbcTemplate;
+import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 
@@ -21,5 +22,10 @@ public class DataSourceConfig {
     @Bean
     public JdbcTemplate jdbcTemplate(DataSource dataSource) throws SQLException {
         return new JdbcTemplate(dataSource);
+    }
+
+    @Bean
+    public NamedParameterJdbcTemplate namedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) throws SQLException {
+        return new NamedParameterJdbcTemplate(jdbcTemplate);
     }
 }
