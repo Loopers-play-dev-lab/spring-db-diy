@@ -3,9 +3,10 @@ package com.diy.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Optional;
+
+import com.diy.framework.dao.DataAccessException;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -21,7 +22,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("저장한 회원으로 조회에 성공한다")
-		void saveAndFindTest() throws SQLException {
+		void saveAndFindTest() {
 			final Member want = new Member("memberA", 10000);
 
 			memberRepository.save(want);
@@ -31,19 +32,20 @@ class MemberRepositoryTest extends DbTest {
 		}
 
 		@Test
-		@DisplayName("이미 저장한 회원 ID로 저장하는 경우 SQLIntegrityConstraintViolationException 예외가 발생한다")
-		void duplicateMemberIdTest() throws SQLException {
+		@DisplayName("이미 저장한 회원 ID로 저장하는 경우 원인이 SQLIntegrityConstraintViolationException인 DataAccessException 예외가 발생한다")
+		void duplicateMemberIdTest() {
 			Member member = new Member("memberA", 10000);
 
 			memberRepository.save(member);
 
 			assertThatThrownBy(() -> memberRepository.save(member))
-				.isInstanceOf(SQLIntegrityConstraintViolationException.class);
+				.isInstanceOf(DataAccessException.class)
+				.hasCauseInstanceOf(SQLIntegrityConstraintViolationException.class);
 		}
 
 		@Test
 		@DisplayName("memberId에 SQL을 넣어 저장하는 경우 넣은 문자 그대로 저장된다")
-		void saveSqlInjectionTest() throws SQLException {
+		void saveSqlInjectionTest() {
 			final Member want = new Member("hacker', 99999) --", 100);
 
 			memberRepository.save(want);
@@ -59,7 +61,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("주어진 memberId에 맞는 회원을 조회한다")
-		void findByIdTest() throws SQLException {
+		void findByIdTest() {
 			final Member want = new Member("memberB", 20000);
 			memberRepository.save(new Member("memberA", 10000));
 			memberRepository.save(want);
@@ -71,7 +73,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("존재하지 않는 memberId인 경우 빈 Optional 객체가 반환된다")
-		void notExistMemberIdTest() throws SQLException {
+		void notExistMemberIdTest() {
 			final Optional<Member> got = memberRepository.findById("unknown");
 
 			assertThat(got).isEmpty();
@@ -79,7 +81,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("memberId에 항상 true인 조건을 넣어 조회하는 경우 빈 Optional 객체가 반환된다")
-		void findByIdSqlInjectionTest() throws SQLException {
+		void findByIdSqlInjectionTest() {
 			memberRepository.save(new Member("memberA", 10000));
 
 			final Optional<Member> got = memberRepository.findById("' or '1'='1");
@@ -94,7 +96,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("회원을 수정하는 경우 true가 반환되고 수정한 금액으로 조회된다")
-		void updateTest() throws SQLException {
+		void updateTest() {
 			memberRepository.save(new Member("memberA", 10000));
 			final Member want = new Member("memberA", 30000);
 
@@ -107,7 +109,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("한 회원을 수정하는 경우 다른 회원의 금액은 유지된다")
-		void updateOnlyTargetMemberTest() throws SQLException {
+		void updateOnlyTargetMemberTest() {
 			final Member want = new Member("memberB", 20000);
 			memberRepository.save(new Member("memberA", 10000));
 			memberRepository.save(want);
@@ -120,7 +122,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("존재하지 않는 memberId로 수정하는 경우 false가 반환된다")
-		void updateNotExistMemberIdTest() throws SQLException {
+		void updateNotExistMemberIdTest() {
 			final boolean got = memberRepository.update(new Member("unknown", 30000));
 
 			assertThat(got).isFalse();
@@ -128,7 +130,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("memberId에 항상 true인 조건을 넣어 수정하는 경우 false가 반환되고 기존 회원의 금액은 유지된다")
-		void updateSqlInjectionTest() throws SQLException {
+		void updateSqlInjectionTest() {
 			final Member want = new Member("memberA", 10000);
 			memberRepository.save(want);
 
@@ -146,7 +148,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("회원을 삭제하는 경우 true가 반환되고 조회되지 않는다")
-		void deleteTest() throws SQLException {
+		void deleteTest() {
 			final Member member = new Member("memberA", 10000);
 			memberRepository.save(member);
 
@@ -159,7 +161,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("한 회원을 삭제하는 경우 다른 회원은 유지된다")
-		void deleteOnlyTargetMemberTest() throws SQLException {
+		void deleteOnlyTargetMemberTest() {
 			final Member member = new Member("memberA", 10000);
 			final Member want = new Member("memberB", 20000);
 			memberRepository.save(member);
@@ -173,7 +175,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("존재하지 않는 memberId로 삭제하는 경우 false가 반환된다")
-		void deleteNotExistMemberIdTest() throws SQLException {
+		void deleteNotExistMemberIdTest() {
 			final boolean got = memberRepository.delete(new Member("unknown", 0));
 
 			assertThat(got).isFalse();
@@ -181,7 +183,7 @@ class MemberRepositoryTest extends DbTest {
 
 		@Test
 		@DisplayName("memberId에 항상 true인 조건을 넣어 삭제하는 경우 false가 반환되고 기존 회원은 유지된다")
-		void deleteSqlInjectionTest() throws SQLException {
+		void deleteSqlInjectionTest() {
 			final Member want = new Member("memberA", 10000);
 			memberRepository.save(want);
 
