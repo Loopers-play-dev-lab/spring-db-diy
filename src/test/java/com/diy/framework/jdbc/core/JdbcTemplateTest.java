@@ -8,7 +8,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
@@ -22,6 +21,8 @@ class JdbcTemplateTest {
 
     private JdbcTemplate jdbcTemplate;
     private final RowMapper<String> memberIdMapper = ((rs, rowNum) -> rs.getString("member_id"));
+    private static final String FIND_BY_MEMBER_ID = "select * from member where member_id = ?";
+    private static final String FIND_ALL_ORDER_BY_MEMBER_ID = "select * from member order by member_id asc";
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -40,12 +41,8 @@ class JdbcTemplateTest {
         insertMember("memberA", 10000);
         insertMember("memberB", 10000);
 
-        int affectRow = jdbcTemplate.update(con -> {
-            PreparedStatement pstmt = con.prepareStatement("update member set money = ? where member_id = ?");
-            pstmt.setInt(1, 50000);
-            pstmt.setString(2, "memberA");
-            return pstmt;
-        });
+        String sql = "update member set money = ? where member_id = ?";
+        int affectRow = jdbcTemplate.update(sql, 50000, "memberA");
 
         assertThat(affectRow).isEqualTo(1);
     }
@@ -55,7 +52,7 @@ class JdbcTemplateTest {
     void queryForObjectReturnsSingleRow() throws SQLException {
         insertMember("memberA", 10000);
 
-        String result = jdbcTemplate.queryForObject(findByMemberId("memberA"), memberIdMapper);
+        String result = jdbcTemplate.queryForObject(FIND_BY_MEMBER_ID, memberIdMapper, "memberA");
 
         assertThat(result).isEqualTo("memberA");
     }
@@ -63,7 +60,7 @@ class JdbcTemplateTest {
     @Test
     @DisplayName("queryForObject은 결과가 0건이면 NoSuchElementException을 던진다")
     void queryForObjectThrowsExceptionWhenNoRows() {
-        assertThatThrownBy(() -> jdbcTemplate.queryForObject(findByMemberId("memberA"), memberIdMapper))
+        assertThatThrownBy(() -> jdbcTemplate.queryForObject(FIND_BY_MEMBER_ID, memberIdMapper, "memberA"))
                 .isInstanceOf(NoSuchElementException.class);
     }
 
@@ -73,7 +70,7 @@ class JdbcTemplateTest {
         insertMember("memberA", 10000);
         insertMember("memberB", 10000);
 
-        assertThatThrownBy(() -> jdbcTemplate.queryForObject(findByAllOrderByMemberId(), memberIdMapper))
+        assertThatThrownBy(() -> jdbcTemplate.queryForObject(FIND_ALL_ORDER_BY_MEMBER_ID, memberIdMapper))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -84,7 +81,7 @@ class JdbcTemplateTest {
         insertMember("memberA", 10000);
         insertMember("memberB", 10000);
 
-        List<String> result = jdbcTemplate.query(findByAllOrderByMemberId(), memberIdMapper);
+        List<String> result = jdbcTemplate.query(FIND_ALL_ORDER_BY_MEMBER_ID, memberIdMapper);
 
         assertThat(result).containsExactly("memberA", "memberB", "memberC");
     }
@@ -92,7 +89,7 @@ class JdbcTemplateTest {
     @Test
     @DisplayName("query는 결과가 0건이면 빈 리스트를 반환한다")
     void queryReturnsEmptyListWhenNoRows() throws SQLException {
-        List<String> result = jdbcTemplate.query(findByAllOrderByMemberId(), memberIdMapper);
+        List<String> result = jdbcTemplate.query(FIND_ALL_ORDER_BY_MEMBER_ID, memberIdMapper);
 
         assertThat(result).isEmpty();
     }
@@ -102,34 +99,15 @@ class JdbcTemplateTest {
     void resourcesAreReturnedToPool() throws SQLException {
         ConnectionPool cp = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
         JdbcTemplate cpTemplate = new JdbcTemplate(cp);
+        String sql = "select * from member";
 
         for (int i = 0; i < 10; i++) {
-            cpTemplate.query(
-                    con -> con.prepareStatement("select * from member"),
-                        (rs, rowNum) -> rs.getString("member_id")
-            );
+            cpTemplate.query(sql, memberIdMapper);
         }
     }
 
     private void insertMember(String memberId, int money) throws SQLException {
-        jdbcTemplate.update(con -> {
-            PreparedStatement pstmt = con.prepareStatement("insert into member values(?,?)");
-            pstmt.setString(1, memberId);
-            pstmt.setInt(2, money);
-            return pstmt;
-        });
+        String sql = "insert into member (member_id, money) values (?, ?)";
+        jdbcTemplate.update(sql, memberId, money);
     }
-
-    private PreparedStatementCreator findByMemberId(String memberId) throws SQLException {
-        return con -> {
-            PreparedStatement pstmt = con.prepareStatement("select * from member where member_id = ?");
-            pstmt.setString(1, memberId);
-            return pstmt;
-        };
-    }
-
-    private PreparedStatementCreator findByAllOrderByMemberId() throws SQLException {
-        return con -> con.prepareStatement("select * from member order by member_id asc");
-    }
-
 }

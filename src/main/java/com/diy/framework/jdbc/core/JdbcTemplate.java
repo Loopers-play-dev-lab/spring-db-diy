@@ -19,7 +19,28 @@ public class JdbcTemplate {
     private final DataSource dataSource;
 
     // 저장, 수정, 삭제
-    public int update(PreparedStatementCreator creator) throws SQLException {
+    public int update(String sql, Object... args) throws SQLException {
+        return update(con -> createPreparedStatement(con, sql, args));
+    }
+
+    // 다건 조회
+    public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
+        return query(con -> createPreparedStatement(con, sql, args), rowMapper);
+    }
+
+    // 단건 조회
+    public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
+        List<T> list = query(sql, rowMapper, args);
+        if (list.isEmpty()) {
+            throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
+        }
+        if (list.size() > 1) {
+            throw new IllegalStateException("조회 결과가 단건이 아닌 " + list.size() + "건으로 다건 조회입니다.");
+        }
+        return list.get(0);
+    }
+
+    private int update(PreparedStatementCreator creator) throws SQLException {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con)) {
             return pstmt.executeUpdate();
@@ -28,9 +49,8 @@ public class JdbcTemplate {
             throw e;
         }
     }
-    
-    // 다건 조회
-    public <T> List<T> query(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
+
+    private <T> List<T> query(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con);
             ResultSet rs = pstmt.executeQuery()) {
@@ -46,15 +66,18 @@ public class JdbcTemplate {
         }
     }
 
-    // 단건 조회
-    public <T> T queryForObject(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
-        List<T> list = query(creator, rowMapper);
-        if (list.isEmpty()) {
-            throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
+    private PreparedStatement createPreparedStatement(Connection con, String sql, Object... args) throws SQLException {
+        PreparedStatement pstmt = con.prepareStatement(sql);
+
+        try {
+            for (int i = 0; i < args.length; i++) {
+                pstmt.setObject(i + 1, args[i]);
+            }
+            return pstmt;
+        } catch (SQLException e) {
+            pstmt.close();
+            throw e;
         }
-        if (list.size() > 1) {
-            throw new IllegalStateException("조회 결과가 단건이 아닌 " + list.size() + "건으로 다건 조회입니다.");
-        }
-        return list.get(0);
     }
+
 }
