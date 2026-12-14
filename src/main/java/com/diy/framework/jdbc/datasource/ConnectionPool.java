@@ -59,7 +59,9 @@ public class ConnectionPool implements DataSource{
                 new Class<?>[]{Connection.class},
                 (proxy, method, args) -> {
                     if (method.getName().equals("close")) {
-                        releaseConnection(real);
+                        if (closed.compareAndSet(false, true)) {
+                            releaseConnection(real);
+                        }
                         return null;
                     }
                     try {
