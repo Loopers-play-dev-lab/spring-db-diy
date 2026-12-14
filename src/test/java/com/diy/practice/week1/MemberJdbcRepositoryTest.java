@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.SQLException;
+import com.diy.framework.jdbc.core.DataAccessException;
 import java.util.List;
 
 import static com.diy.practice.week1.ConnectionConst.*;
@@ -47,17 +47,17 @@ public class MemberJdbcRepositoryTest {
 
     @Test
     @DisplayName("없는 회원을 조회하면 null을 반환한다")
-    void findByIdNotFound() throws SQLException {
+    void findByIdNotFound() {
         assertThat(repository.findById("nobody")).isNull();
     }
 
     @Test
-    @DisplayName("같은 id 를 두 번 저장하면 SQLException 이 발생한다")
+    @DisplayName("같은 id 를 두 번 저장하면 DataAccessException 이 발생한다")
     void saveDuplicate() throws Exception {
         repository.save(new Member("memberA", 10_000));
 
         assertThatThrownBy(() -> repository.save(new Member("memberA", 20_000)))
-                .isInstanceOf(SQLException.class);
+                .isInstanceOf(DataAccessException.class);
     }
 
     @Test

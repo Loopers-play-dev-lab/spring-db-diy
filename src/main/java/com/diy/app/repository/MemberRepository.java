@@ -5,7 +5,6 @@ import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.RowMapper;
 
-import java.sql.SQLException;
 import java.util.List;
 
 @Component
@@ -17,24 +16,25 @@ public class MemberRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(final Member member) throws SQLException {
+    public void save(final Member member) {
         jdbcTemplate.update("insert into member(member_id, money) values (?, ?)", member.getMemberId(), member.getMoney());
     }
 
-    public Member findById(final String memberId) throws SQLException {
-        RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
-        return (Member) jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?", rowMapper, memberId);
+    public Member findById(final String memberId) {
+        return (Member) jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?",
+                rs -> new Member(rs.getString("member_id"), rs.getInt("money")),
+                memberId);
     }
 
-    public void update(final Member member) throws SQLException {
+    public void update(final Member member) {
         jdbcTemplate.update("update member set money = ? where member_id = ?", member.getMoney(), member.getMemberId());
     }
 
-    public void delete(final String memberId) throws SQLException {
+    public void delete(final String memberId) {
         jdbcTemplate.update("delete from member where member_id = ?", memberId);
     }
 
-    public List<Member> findAll() throws SQLException {
+    public List<Member> findAll() {
         RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
         return jdbcTemplate.query("select * from member", rowMapper);
     }

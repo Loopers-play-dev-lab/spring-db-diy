@@ -20,19 +20,21 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    private int update(String sql, PrepareStatementSetter pss) throws SQLException {
+    private int update(String sql, PrepareStatementSetter pss) {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
             return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
         }
     }
 
-    public int update(String sql, Object... args) throws SQLException {
+    public int update(String sql, Object... args) {
         return update(sql, createPrepareStatementSetter(args));
     }
 
-    public <T> T queryForObject(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+    public <T> T queryForObject(String sql, RowMapper<T> rm, PrepareStatementSetter pss) {
         List<T> list = query(sql, rm, pss);
         if (list.isEmpty()) {
             return null;
@@ -41,22 +43,11 @@ public class JdbcTemplate {
         return list.getFirst();
     }
 
-    public <T> List<T> query(String sql, RowMapper<T> rm) throws SQLException {
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            try (ResultSet rs = ps.executeQuery()) {
-                List<T> result = new ArrayList<>();
-                while (rs.next()) {
-                    result.add(rm.mapRow(rs));
-                }
-
-                return result;
-            }
-        }
+    public <T> List<T> query(String sql, RowMapper<T> rm) {
+        return query(sql, rm, ps -> {});
     }
 
-    private <T> List<T> query(String sql, RowMapper<T> rm, PrepareStatementSetter pss) throws SQLException {
+    private <T> List<T> query(String sql, RowMapper<T> rm, PrepareStatementSetter pss) {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -69,14 +60,16 @@ public class JdbcTemplate {
 
                 return result;
             }
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
         }
     }
 
-    public <T> List<T> query(String sql, RowMapper<T> rm, Object... args) throws SQLException {
+    public <T> List<T> query(String sql, RowMapper<T> rm, Object... args) {
         return query(sql, rm, createPrepareStatementSetter(args));
     }
 
-    public <T> T queryForObject(String sql, RowMapper<T> rm, Object... args) throws SQLException {
+    public <T> T queryForObject(String sql, RowMapper<T> rm, Object... args) {
         return queryForObject(sql, rm, createPrepareStatementSetter(args));
     }
 
