@@ -47,7 +47,7 @@ public class JdbcTemplate {
     }
 
     // 단건 조회
-    public <T> T queryOne(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
+    public <T> T queryForObject(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
         List<T> list = query(creator, rowMapper);
         if (list.isEmpty()) {
             throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");

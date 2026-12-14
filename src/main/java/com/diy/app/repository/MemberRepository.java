@@ -37,7 +37,7 @@ public class MemberRepository {
     public Member findByMemberId(String memberId) throws SQLException {
         final String sql = "select * from member where member_id = ?";
 
-        return jdbcTemplate.queryOne(con -> {
+        return jdbcTemplate.queryForObject(con -> {
             PreparedStatement pstmt = con.prepareStatement(sql);
             pstmt.setString(1, memberId);
             return pstmt;

@@ -51,29 +51,29 @@ class JdbcTemplateTest {
     }
 
     @Test
-    @DisplayName("queryOne은 결과가 1건이면 그 값을 반환한다")
-    void queryOneReturnsSingleRow() throws SQLException {
+    @DisplayName("queryForObject은 결과가 1건이면 그 값을 반환한다")
+    void queryForObjectReturnsSingleRow() throws SQLException {
         insertMember("memberA", 10000);
 
-        String result = jdbcTemplate.queryOne(findByMemberId("memberA"), memberIdMapper);
+        String result = jdbcTemplate.queryForObject(findByMemberId("memberA"), memberIdMapper);
 
         assertThat(result).isEqualTo("memberA");
     }
 
     @Test
-    @DisplayName("queryOne은 결과가 0건이면 NoSuchElementException을 던진다")
-    void queryOneThrowsExceptionWhenNoRows() {
-        assertThatThrownBy(() -> jdbcTemplate.queryOne(findByMemberId("memberA"), memberIdMapper))
+    @DisplayName("queryForObject은 결과가 0건이면 NoSuchElementException을 던진다")
+    void queryForObjectThrowsExceptionWhenNoRows() {
+        assertThatThrownBy(() -> jdbcTemplate.queryForObject(findByMemberId("memberA"), memberIdMapper))
                 .isInstanceOf(NoSuchElementException.class);
     }
 
     @Test
-    @DisplayName("queryOne은 결과가 2건 이상이면 IllegalStateException을 던진다")
-    void queryOneThrowsExceptionWhenMultipleRow() throws SQLException {
+    @DisplayName("queryForObject은 결과가 2건 이상이면 IllegalStateException을 던진다")
+    void queryForObjectThrowsExceptionWhenMultipleRow() throws SQLException {
         insertMember("memberA", 10000);
         insertMember("memberB", 10000);
 
-        assertThatThrownBy(() -> jdbcTemplate.queryOne(findByAllOrderByMemberId(), memberIdMapper))
+        assertThatThrownBy(() -> jdbcTemplate.queryForObject(findByAllOrderByMemberId(), memberIdMapper))
                 .isInstanceOf(IllegalStateException.class);
     }
 
