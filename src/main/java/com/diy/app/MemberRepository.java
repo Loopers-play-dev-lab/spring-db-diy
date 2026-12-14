@@ -46,13 +46,13 @@ public class MemberRepository {
             @Override
             public void setValues(PreparedStatement ps) throws SQLException {}
         };
-        RowMapper rowMapper = new RowMapper() {
+        RowMapper<Member> rowMapper = new RowMapper<>() {
             @Override
-            public Object mapRow(ResultSet rs) throws SQLException {
+            public Member mapRow(ResultSet rs) throws SQLException {
                 return new Member(rs.getString("member_id"), rs.getInt("money"));
             }
         };
-        return (List<Member>) jdbcTemplate.query(SELECT_SQL, pss, rowMapper);
+        return jdbcTemplate.query(SELECT_SQL, pss, rowMapper);
     }
 
     public Optional<Member> findById(String memberId) {
@@ -63,9 +63,9 @@ public class MemberRepository {
                 ps.setString(1, memberId);
             }
         };
-        RowMapper rowMapper = new RowMapper() {
+        RowMapper<Member> rowMapper = new RowMapper<>() {
             @Override
-            public Object mapRow(ResultSet rs) throws SQLException {
+            public Member mapRow(ResultSet rs) throws SQLException {
                 return new Member(rs.getString("member_id"), rs.getInt("money"));
             }
         };

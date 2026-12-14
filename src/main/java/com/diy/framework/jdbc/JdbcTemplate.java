@@ -24,13 +24,13 @@ public class JdbcTemplate {
         }
     }
 
-    public List query(String sql, PreparedStatementSetter pss, RowMapper rowMapper) {
+    public <T> List<T> query(String sql, PreparedStatementSetter pss, RowMapper<T> rowMapper) {
         try (Connection conn = this.dataSource.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             pss.setValues(ps);
 
             try (ResultSet rs = ps.executeQuery()) {
-                List<Object> result = new ArrayList<>();
+                List<T> result = new ArrayList<>();
                 while (rs.next()) {
                     result.add(rowMapper.mapRow(rs));
                 }
@@ -41,8 +41,8 @@ public class JdbcTemplate {
         }
     }
 
-    public Object queryForObject(String sql, PreparedStatementSetter pss, RowMapper rowMapper) {
-        List result = query(sql, pss, rowMapper);
+    public <T> T queryForObject(String sql, PreparedStatementSetter pss, RowMapper<T> rowMapper) {
+        List<T> result = query(sql, pss, rowMapper);
         if (result.isEmpty()) {
             return null;
         }
