@@ -15,7 +15,6 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    // 사용 중인 DataSource 를 반환한다 (같은 커넥션 풀 공유 여부 검증용)
     public DataSource getDataSource() {
         return dataSource;
     }

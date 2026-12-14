@@ -30,7 +30,6 @@ public record ParsedSql(String sql, List<String> paramNames) {
                 continue;
             }
 
-            // 줄 주석: 줄 끝(개행 직전) 또는 문자열 끝까지 그대로 복사
             if (startsWith(sql, i, "--")) {
                 int end = sql.indexOf('\n', i);
                 end = (end == -1) ? len : end;
