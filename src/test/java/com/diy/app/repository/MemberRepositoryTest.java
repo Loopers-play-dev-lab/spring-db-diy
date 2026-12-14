@@ -1,6 +1,7 @@
 package com.diy.app.repository;
 
 import com.diy.app.domain.Member;
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ class MemberRepositoryTest {
     @BeforeEach
     void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
-        repository = new MemberRepository(dataSource);
+        repository = new MemberRepository(new JdbcTemplate(dataSource));
 
         Connection con = null;
         Statement stmt = null;

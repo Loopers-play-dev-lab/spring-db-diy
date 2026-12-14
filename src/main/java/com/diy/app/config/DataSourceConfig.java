@@ -2,6 +2,7 @@ package com.diy.app.config;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 
@@ -15,5 +16,10 @@ public class DataSourceConfig {
     @Bean
     public DataSource dataSource() throws SQLException {
         return new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, POOL_SIZE);
+    }
+
+    @Bean
+    public JdbcTemplate jdbcTemplate(DataSource dataSource) throws SQLException {
+        return new JdbcTemplate(dataSource);
     }
 }
