@@ -1,7 +1,7 @@
 package com.diy.app;
 
 import com.diy.app.domain.Member;
-import com.diy.app.repository.MemberRepository2;
+import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.jdbc.datasource.DataSource;
 
@@ -24,7 +24,7 @@ public class DiyDbApplication {
         DataSource dataSource = applicationContext.getBean(DataSource.class);
         System.out.println("dataSource = " + dataSource.getClass());
 
-        MemberRepository2 repository = applicationContext.getBean(MemberRepository2.class);
+        MemberRepository repository = applicationContext.getBean(MemberRepository.class);
 
         Connection con = null;
         Statement stmt = null;

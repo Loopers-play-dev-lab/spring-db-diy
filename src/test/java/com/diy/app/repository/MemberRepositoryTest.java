@@ -20,14 +20,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Slf4j
 class MemberRepositoryTest {
 
-//    private MemberRepository repository;
-    private MemberRepository2 repository;
+    private MemberRepository repository;
 
     @BeforeEach
     void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
-//        repository = new MemberRepository(dataSource);
-        repository = new MemberRepository2(dataSource);
+        repository = new MemberRepository(dataSource);
 
         Connection con = null;
         Statement stmt = null;
