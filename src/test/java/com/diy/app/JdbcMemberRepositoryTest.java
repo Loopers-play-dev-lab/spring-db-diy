@@ -17,8 +17,8 @@ import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class MemberRepositoryTest {
-    private MemberRepository memberRepository;
+class JdbcMemberRepositoryTest {
+    private JdbcMemberRepository memberRepository;
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -26,7 +26,7 @@ class MemberRepositoryTest {
         DataSource connectionFactory = new DriverManagerDataSource(props.url(), props.username(), props.password());
         PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5, Duration.ofSeconds(10));
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        memberRepository = new MemberRepository(jdbcTemplate);
+        memberRepository = new JdbcMemberRepository(jdbcTemplate);
         try (Connection connection = connectionFactory.getConnection();
                 Statement statement = connection.createStatement()) {
             statement.execute("runscript from 'classpath:/schema.sql'");

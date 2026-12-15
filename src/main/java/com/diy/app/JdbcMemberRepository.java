@@ -6,11 +6,11 @@ import java.util.List;
 import java.util.Optional;
 
 public class JdbcMemberRepository implements MemberRepository {
-    private static final String INSERT_SQL = "insert into member (member_id, money) values (:memberId, :money)";
+    private static final String INSERT_SQL = "insert into member (member_id, money) values (?, ?)";
     private static final String SELECT_SQL = "select member_id, money from member";
-    private static final String SELECT_BY_ID_SQL = "select member_id, money from member where member_id = :memberId";
-    private static final String UPDATE_SQL = "update member set money = :money where member_id = :memberId";
-    private static final String DELETE_SQL = "delete from member where member_id = :memberId";
+    private static final String SELECT_BY_ID_SQL = "select member_id, money from member where member_id = ?";
+    private static final String UPDATE_SQL = "update member set money = ? where member_id = ?";
+    private static final String DELETE_SQL = "delete from member where member_id = ?";
 
     private final JdbcTemplate jdbcTemplate;
 

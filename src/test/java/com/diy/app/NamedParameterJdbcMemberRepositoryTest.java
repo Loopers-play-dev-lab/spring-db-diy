@@ -29,7 +29,7 @@ class NamedParameterJdbcMemberRepositoryTest {
         NamedParameterJdbcTemplate jdbcTemplate = new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource));
         memberRepository = new NamedParameterJdbcMemberRepository(jdbcTemplate);
         try (Connection connection = connectionFactory.getConnection();
-            Statement statement = connection.createStatement()) {
+                Statement statement = connection.createStatement()) {
             statement.execute("runscript from 'classpath:/schema.sql'");
         }
     }
@@ -59,8 +59,8 @@ class NamedParameterJdbcMemberRepositoryTest {
         memberRepository.save(new Member("memberA", 1000));
 
         assertThatExceptionOfType(DataAccessException.class)
-            .isThrownBy(() -> memberRepository.save(new Member("memberA", 2000)))
-            .withCauseInstanceOf(SQLException.class);
+                .isThrownBy(() -> memberRepository.save(new Member("memberA", 2000)))
+                .withCauseInstanceOf(SQLException.class);
     }
 
     @Test
@@ -73,8 +73,8 @@ class NamedParameterJdbcMemberRepositoryTest {
         memberRepository.save(memberB);
 
         assertThat(memberRepository.findAll())
-            .usingRecursiveFieldByFieldElementComparator()
-            .containsExactlyInAnyOrder(memberA, memberB);
+                .usingRecursiveFieldByFieldElementComparator()
+                .containsExactlyInAnyOrder(memberA, memberB);
     }
 
     @Test
@@ -107,17 +107,17 @@ class NamedParameterJdbcMemberRepositoryTest {
         memberRepository.update(memberA);
 
         assertThat(memberRepository.findById(memberIdA))
-            .hasValueSatisfying(m -> assertThat(m.getMoney()).isEqualTo(3000));
+                .hasValueSatisfying(m -> assertThat(m.getMoney()).isEqualTo(3000));
         assertThat(memberRepository.findById(memberIdB))
-            .hasValueSatisfying(m -> assertThat(m.getMoney()).isEqualTo(2000));
+                .hasValueSatisfying(m -> assertThat(m.getMoney()).isEqualTo(2000));
     }
 
     @Test
     void updateThrowsWhenMemberDoesNotExist() {
         Member noOne = new Member("does-not-exist", 1000);
         assertThatExceptionOfType(DataAccessException.class)
-            .isThrownBy(() -> memberRepository.update(noOne))
-            .withNoCause();
+                .isThrownBy(() -> memberRepository.update(noOne))
+                .withNoCause();
     }
 
     @Test
