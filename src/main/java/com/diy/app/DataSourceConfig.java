@@ -1,0 +1,21 @@
+package com.diy.app;
+
+import com.diy.framework.context.annotation.Bean;
+import com.diy.framework.context.annotation.Component;
+import com.diy.framework.jdbc.ConnectionPool;
+import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.DriverManagerDataSource;
+
+import static com.diy.framework.jdbc.ConnectionConst.*;
+
+@Component
+public class DataSourceConfig {
+
+    private static final int POOL_SIZE = 10;
+    private static final long TIMEOUT_MILLIS = 3000;
+
+    @Bean
+    public DataSource dataSource() {
+        return new ConnectionPool(new DriverManagerDataSource(url, username, password), POOL_SIZE, TIMEOUT_MILLIS);
+    }
+}
