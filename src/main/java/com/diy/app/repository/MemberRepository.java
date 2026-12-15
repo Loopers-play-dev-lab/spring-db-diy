@@ -3,9 +3,9 @@ package com.diy.app.repository;
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.core.JDBCContext;
-import com.diy.framework.jdbc.core.JDBCStatement;
 
 import java.sql.SQLException;
+import java.util.Map;
 
 /**
  * 순수 JDBC을 이용한 데이터 control
@@ -20,21 +20,16 @@ public class MemberRepository {
     }
 
     public int save(final Member member) throws SQLException, InterruptedException {
-        final String sql = "insert into member(member_id, money) values (?, ?)";
-
-        return jdbcContext.workWithStatementStrategy(
-                new JDBCStatement(
-                        sql,
-                        member.getMemberId(),
-                        member.getMoney()
-                )
+        return jdbcContext.update(
+                "insert into member(member_id, money) values (:memberId, :money)",
+                Map.of("memberId", member.getMemberId(), "money", member.getMoney())
         );
     }
 
     public Member findById(final String memberId) throws SQLException, InterruptedException {
-        final String sql = "select * from member where member_id = ?";
-
-        return jdbcContext.query(new JDBCStatement(sql, memberId),
+        return jdbcContext.queryForObject(
+                "select * from member where member_id = :memberId",
+                Map.of("memberId", memberId),
                 resultSet -> new Member(
                         resultSet.getString("member_id"),
                         resultSet.getInt("money")
@@ -42,26 +37,16 @@ public class MemberRepository {
     }
 
     public int update(final Member member) throws SQLException, InterruptedException {
-        final String sql = "update member set member_id = ?, money = ? where member_id = ?";
-
-        return jdbcContext.workWithStatementStrategy(
-                new JDBCStatement(
-                        sql,
-                        member.getMemberId(),
-                        member.getMoney(),
-                        member.getMemberId()
-                )
+        return jdbcContext.update(
+                "update member set money = :money where member_id = :memberId",
+                Map.of("money", member.getMoney(), "memberId", member.getMemberId())
         );
     }
 
     public int delete(final Member member) throws SQLException, InterruptedException {
-        final String sql = "delete from member where member_id = ?";
-
-        return jdbcContext.workWithStatementStrategy(
-                new JDBCStatement(
-                        sql,
-                        member.getMemberId()
-                )
+        return jdbcContext.update(
+                "delete from member where member_id = :memberId",
+                Map.of("memberId", member.getMemberId())
         );
     }
 }

@@ -5,7 +5,6 @@ import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.pool.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.core.JDBCContext;
-import com.diy.framework.jdbc.core.JDBCStatement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import javax.annotation.Nonnull;
 import java.sql.SQLException;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -30,7 +30,7 @@ class MemberRepositoryTest {
         this.repository = new MemberRepository(jdbcContext);
 
         String sql = "CREATE TABLE IF NOT EXISTS member (member_id VARCHAR(255) PRIMARY KEY, money INT)";
-        jdbcContext.workWithStatementStrategy(new JDBCStatement(sql));
+        jdbcContext.update(sql, Map.of());
     }
 
     @AfterEach
