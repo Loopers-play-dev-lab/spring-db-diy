@@ -9,7 +9,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import static com.diy.framework.jdbc.ConnectionConst.*;
+import static com.diy.app.ConnectionConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {

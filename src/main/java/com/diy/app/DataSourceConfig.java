@@ -6,7 +6,7 @@ import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 
-import static com.diy.framework.jdbc.ConnectionConst.*;
+import static com.diy.app.ConnectionConst.*;
 
 @Component
 public class DataSourceConfig {

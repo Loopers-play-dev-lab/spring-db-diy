@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import static com.diy.framework.jdbc.ConnectionConst.*;
+import static com.diy.framework.jdbc.TestConnectionConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class DriverManagerDataSourceTest {
