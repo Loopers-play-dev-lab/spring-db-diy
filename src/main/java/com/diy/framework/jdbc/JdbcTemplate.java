@@ -28,7 +28,7 @@ public class JdbcTemplate {
         return update(sql, createPreparedStatementSetter(parameters));
     }
 
-    public <T> List<T> query(String sql, PreparedStatementSetter pss, RowMapper<T> rowMapper) {
+    public <T> List<T> query(String sql, RowMapper<T> rowMapper, PreparedStatementSetter pss) {
         try (Connection conn = this.dataSource.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
             pss.setValues(ps);
@@ -45,8 +45,12 @@ public class JdbcTemplate {
         }
     }
 
+    public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... parameters) {
+        return query(sql, rowMapper, createPreparedStatementSetter(parameters));
+    }
+
     public <T> T queryForObject(String sql, RowMapper<T> rowMapper, PreparedStatementSetter pss) {
-        List<T> result = query(sql, pss, rowMapper);
+        List<T> result = query(sql, rowMapper, pss);
         if (result.isEmpty()) {
             return null;
         }

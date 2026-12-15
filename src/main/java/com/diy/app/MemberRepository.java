@@ -2,13 +2,7 @@ package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
-import com.diy.framework.jdbc.PreparedStatementSetter;
-import com.diy.framework.jdbc.RowMapper;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,33 +26,12 @@ public class MemberRepository {
     }
 
     public List<Member> findAll() {
-        PreparedStatementSetter pss = new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {}
-        };
-        RowMapper<Member> rowMapper = new RowMapper<>() {
-            @Override
-            public Member mapRow(ResultSet rs) throws SQLException {
-                return new Member(rs.getString("member_id"), rs.getInt("money"));
-            }
-        };
-        return jdbcTemplate.query(SELECT_SQL, pss, rowMapper);
+        return jdbcTemplate.query(SELECT_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")));
     }
 
     public Optional<Member> findById(String memberId) {
-        PreparedStatementSetter pss = new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setString(1, memberId);
-            }
-        };
-        RowMapper<Member> rowMapper = new RowMapper<>() {
-            @Override
-            public Member mapRow(ResultSet rs) throws SQLException {
-                return new Member(rs.getString("member_id"), rs.getInt("money"));
-            }
-        };
-        return Optional.ofNullable(jdbcTemplate.queryForObject(SELECT_BY_ID_SQL, rowMapper, pss));
+        return Optional.ofNullable(jdbcTemplate.queryForObject(
+                SELECT_BY_ID_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")), memberId));
     }
 
     public void update(Member member) {
