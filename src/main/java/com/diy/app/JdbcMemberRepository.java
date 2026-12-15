@@ -1,0 +1,50 @@
+package com.diy.app;
+
+import com.diy.framework.jdbc.DataAccessException;
+import com.diy.framework.jdbc.JdbcTemplate;
+import java.util.List;
+import java.util.Optional;
+
+public class JdbcMemberRepository implements MemberRepository {
+    private static final String INSERT_SQL = "insert into member (member_id, money) values (:memberId, :money)";
+    private static final String SELECT_SQL = "select member_id, money from member";
+    private static final String SELECT_BY_ID_SQL = "select member_id, money from member where member_id = :memberId";
+    private static final String UPDATE_SQL = "update member set money = :money where member_id = :memberId";
+    private static final String DELETE_SQL = "delete from member where member_id = :memberId";
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public JdbcMemberRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public Member save(Member member) {
+        jdbcTemplate.update(INSERT_SQL, member.getMemberId(), member.getMoney());
+        return member;
+    }
+
+    @Override
+    public List<Member> findAll() {
+        return jdbcTemplate.query(SELECT_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")));
+    }
+
+    @Override
+    public Optional<Member> findById(String memberId) {
+        return Optional.ofNullable(jdbcTemplate.queryForObject(
+                SELECT_BY_ID_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")), memberId));
+    }
+
+    @Override
+    public void update(Member member) {
+        int affectedRows = jdbcTemplate.update(UPDATE_SQL, member.getMoney(), member.getMemberId());
+        if (affectedRows == 0) {
+            throw new DataAccessException("No member to update with ID: " + member.getMemberId());
+        }
+    }
+
+    @Override
+    public void delete(String memberId) {
+        jdbcTemplate.update(DELETE_SQL, memberId);
+    }
+}
