@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc.datasource;
+package com.diy.framework.jdbc.core;
 
 import javax.annotation.Nullable;
 import java.sql.ResultSet;
