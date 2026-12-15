@@ -2,6 +2,7 @@ package com.diy.app;
 
 import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.RowMapper;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,6 +12,9 @@ public class JdbcMemberRepository implements MemberRepository {
     private static final String SELECT_BY_ID_SQL = "select member_id, money from member where member_id = ?";
     private static final String UPDATE_SQL = "update member set money = ? where member_id = ?";
     private static final String DELETE_SQL = "delete from member where member_id = ?";
+
+    private static final RowMapper<Member> MEMBER_ROW_MAPPER =
+            rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -26,13 +30,12 @@ public class JdbcMemberRepository implements MemberRepository {
 
     @Override
     public List<Member> findAll() {
-        return jdbcTemplate.query(SELECT_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")));
+        return jdbcTemplate.query(SELECT_SQL, MEMBER_ROW_MAPPER);
     }
 
     @Override
     public Optional<Member> findById(String memberId) {
-        return Optional.ofNullable(jdbcTemplate.queryForObject(
-                SELECT_BY_ID_SQL, rs -> new Member(rs.getString("member_id"), rs.getInt("money")), memberId));
+        return Optional.ofNullable(jdbcTemplate.queryForObject(SELECT_BY_ID_SQL, MEMBER_ROW_MAPPER, memberId));
     }
 
     @Override
