@@ -1,8 +1,8 @@
 package com.diy.app;
 
 import com.diy.config.ConnectionConst;
+import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
-import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,15 +16,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class MemberRepositoryTest {
 
-    private ConnectionPool connectionPool;
+    private JdbcTemplate jdbcTemplate;
     private MemberRepository memberRepository;
+    private ConnectionPool connectionPool;
 
     @BeforeEach
     void setUp() throws SQLException {
         final String sql = "create table member (member_id varchar(20) not null, money int not null default 0, primary key (member_id))";
-        connectionPool = new ConnectionPool(new DriverManagerDataSource(
-                ConnectionConst.H2_URL, ConnectionConst.H2_USERNAME, ConnectionConst.H2_PASSWORD), 1, 1);
-        memberRepository = new MemberRepository(connectionPool);
+        connectionPool = new ConnectionPool(
+                new DriverManagerDataSource(
+                        ConnectionConst.H2_URL, ConnectionConst.H2_USERNAME, ConnectionConst.H2_PASSWORD
+                ), 1, 1);
+        jdbcTemplate = new JdbcTemplate(connectionPool);
+        memberRepository = new MemberRepository(jdbcTemplate);
 
         Connection connection = null;
         PreparedStatement preparedStatement = null;
