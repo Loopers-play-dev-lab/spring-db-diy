@@ -8,6 +8,7 @@ import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DataSourceProperties;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -24,7 +25,8 @@ class MemberRepositoryTest {
         DataSourceProperties props = DataSourceProperties.load("application.properties");
         DataSource connectionFactory = new DriverManagerDataSource(props.url(), props.username(), props.password());
         PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5, Duration.ofSeconds(10));
-        memberRepository = new MemberRepository(dataSource);
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        memberRepository = new MemberRepository(jdbcTemplate);
         try (Connection connection = connectionFactory.getConnection();
                 Statement statement = connection.createStatement()) {
             statement.execute("runscript from 'classpath:/schema.sql'");

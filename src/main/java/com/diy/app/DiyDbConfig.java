@@ -5,6 +5,7 @@ import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DataSourceProperties;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -21,5 +22,10 @@ public class DiyDbConfig {
         DriverManagerDataSource connectionFactory =
                 new DriverManagerDataSource(props.url(), props.username(), props.password());
         return new PooledDataSource(connectionFactory, 10, Duration.ofSeconds(30));
+    }
+
+    @Bean
+    public JdbcTemplate jdbcTemplate(DataSource dataSource) {
+        return new JdbcTemplate(dataSource);
     }
 }

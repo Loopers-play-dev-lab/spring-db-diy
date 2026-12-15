@@ -20,28 +20,18 @@ public class MemberRepository {
     private static final String UPDATE_SQL = "update member set money = ? where member_id = ?";
     private static final String DELETE_SQL = "delete from member where member_id = ?";
 
-    private final DataSource dataSource;
+    private final JdbcTemplate jdbcTemplate;
 
-    public MemberRepository(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public MemberRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     public Member save(Member member) {
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        PreparedStatementSetter pss = new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setString(1, member.getMemberId());
-                ps.setInt(2, member.getMoney());
-            }
-        };
-        jdbcTemplate.update(INSERT_SQL, pss);
-
+        jdbcTemplate.update(INSERT_SQL, member.getMemberId(), member.getMoney());
         return member;
     }
 
     public List<Member> findAll() {
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         PreparedStatementSetter pss = new PreparedStatementSetter() {
             @Override
             public void setValues(PreparedStatement ps) throws SQLException {}
@@ -56,7 +46,6 @@ public class MemberRepository {
     }
 
     public Optional<Member> findById(String memberId) {
-        JdbcTemplate selectTemplate = new JdbcTemplate(dataSource);
         PreparedStatementSetter pss = new PreparedStatementSetter() {
             @Override
             public void setValues(PreparedStatement ps) throws SQLException {
@@ -69,32 +58,17 @@ public class MemberRepository {
                 return new Member(rs.getString("member_id"), rs.getInt("money"));
             }
         };
-        return Optional.ofNullable((Member) selectTemplate.queryForObject(SELECT_BY_ID_SQL, pss, rowMapper));
+        return Optional.ofNullable(jdbcTemplate.queryForObject(SELECT_BY_ID_SQL, rowMapper, pss));
     }
 
     public void update(Member member) {
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        PreparedStatementSetter pss = new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setInt(1, member.getMoney());
-                ps.setString(2, member.getMemberId());
-            }
-        };
-        int affectedRow = jdbcTemplate.update(UPDATE_SQL, pss);
+        int affectedRow = jdbcTemplate.update(UPDATE_SQL, member.getMoney(), member.getMemberId());
         if (affectedRow == 0) {
             throw new DataAccessException("No member to update with ID: " + member.getMemberId());
         }
     }
 
     public void delete(String memberId) {
-        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
-        PreparedStatementSetter pss = new PreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setString(1, memberId);
-            }
-        };
-        jdbcTemplate.update(DELETE_SQL, pss);
+        jdbcTemplate.update(DELETE_SQL, memberId);
     }
 }
