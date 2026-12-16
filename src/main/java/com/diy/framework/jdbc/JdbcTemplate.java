@@ -54,6 +54,9 @@ public class JdbcTemplate {
         if (result.isEmpty()) {
             return null;
         }
+        if (result.size() > 1) {
+            throw new DataAccessException("Incorrect result size: expected 1, actual " + result.size());
+        }
         return result.getFirst();
     }
 
