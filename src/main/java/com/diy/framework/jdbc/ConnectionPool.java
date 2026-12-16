@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 
 public class ConnectionPool implements DataSource {
 
+    private final DataSource connectionFactory;
     private final BlockingQueue<Connection> idleConnections;
     private final long timeoutMillis;
 
@@ -17,11 +18,12 @@ public class ConnectionPool implements DataSource {
             throw new IllegalArgumentException("invalid pool size => " + poolSize);
         }
 
+        this.connectionFactory = connectionFactory;
         this.idleConnections = new ArrayBlockingQueue<>(poolSize);
         this.timeoutMillis = timeoutMillis;
 
         for (int i = 0; i < poolSize; i++) {
-            idleConnections.offer(createConnection(connectionFactory));
+            idleConnections.offer(createConnection());
         }
     }
 
@@ -47,8 +49,24 @@ public class ConnectionPool implements DataSource {
         return idleConnections.size();
     }
 
-    void release(final Connection connection) {
+    void release(final Connection connection) throws SQLException {
+        try {
+            reset(connection);
+        } catch (SQLException e) {
+            System.out.println("connection reset error => " + e.getMessage());
+            close(connection);
+            idleConnections.offer(connectionFactory.getConnection());
+            return;
+        }
+
         idleConnections.offer(connection);
+    }
+
+    private void reset(final Connection connection) throws SQLException {
+        if (!connection.getAutoCommit()) {
+            connection.rollback();
+            connection.setAutoCommit(true);
+        }
     }
 
     private Connection wrap(final Connection connection) {
@@ -59,7 +77,7 @@ public class ConnectionPool implements DataSource {
         );
     }
 
-    private Connection createConnection(final DataSource connectionFactory) {
+    private Connection createConnection() {
         try {
             return connectionFactory.getConnection();
         } catch (SQLException e) {
@@ -71,11 +89,15 @@ public class ConnectionPool implements DataSource {
     private void closeAllIdle() {
         Connection connection;
         while ((connection = idleConnections.poll()) != null) {
-            try {
-                connection.close();
-            } catch (SQLException e) {
-                System.out.println("connection close error => " + e.getMessage());
-            }
+            close(connection);
+        }
+    }
+
+    private void close(final Connection connection) {
+        try {
+            connection.close();
+        } catch (SQLException e) {
+            System.out.println("connection close error => " + e.getMessage());
         }
     }
 }

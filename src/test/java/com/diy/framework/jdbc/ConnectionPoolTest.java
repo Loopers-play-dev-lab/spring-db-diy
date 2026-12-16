@@ -7,7 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import static com.diy.framework.jdbc.ConnectionConst.*;
+import static com.diy.framework.jdbc.TestConnectionConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -128,6 +128,58 @@ class ConnectionPoolTest {
         assertThat(waited).isNotNull();
         waited.close();
         releaser.join();
+    }
+
+    @Test
+    void closeRestoresAutoCommit() throws SQLException {
+        ConnectionPool pool = createPool(1);
+
+        Connection first = pool.getConnection();
+        first.setAutoCommit(false);
+        first.close();
+
+        try (Connection second = pool.getConnection()) {
+            assertThat(second.getAutoCommit()).isTrue();
+        }
+    }
+
+    @Test
+    void closeRollsBackUncommittedWork() throws SQLException {
+        ConnectionPool pool = createPool(1);
+
+        try (Connection connection = pool.getConnection();
+             Statement stmt = connection.createStatement()) {
+            stmt.executeUpdate("DROP TABLE IF EXISTS pool_test");
+            stmt.executeUpdate("CREATE TABLE pool_test (id INT PRIMARY KEY)");
+        }
+
+        Connection first = pool.getConnection();
+        first.setAutoCommit(false);
+        try (Statement stmt = first.createStatement()) {
+            stmt.executeUpdate("INSERT INTO pool_test VALUES (1)");
+        }
+        first.close();
+
+        try (Connection second = pool.getConnection();
+             Statement stmt = second.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM pool_test")) {
+            assertThat(rs.next()).isTrue();
+            assertThat(rs.getInt(1)).isZero();
+        }
+    }
+
+    @Test
+    void brokenConnectionIsReplacedOnClose() throws SQLException {
+        ConnectionPool pool = createPool(1);
+
+        Connection broken = pool.getConnection();
+        broken.unwrap(Connection.class).close();
+        broken.close();
+
+        assertThat(pool.availableCount()).isEqualTo(1);
+        try (Connection replaced = pool.getConnection()) {
+            assertThat(replaced.isClosed()).isFalse();
+        }
     }
 
     @Test
