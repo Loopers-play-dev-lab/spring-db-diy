@@ -4,6 +4,7 @@ import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.template.JdbcTemplate;
+import com.diy.framework.jdbc.template.NamedJdbcTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,8 @@ public class MemberRepositoryTest {
 
     private final DataSource dataSource = new DriverManagerDataSource(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
     private final DataSource connectionPool = new ConnectionPool(dataSource, 10, 30000);
-    private final JdbcTemplate jdbcTemplate = new JdbcTemplate(connectionPool);
-    private final MemberRepository memberRepository = new MemberRepository(jdbcTemplate);
+    private final NamedJdbcTemplate namedJdbcTemplate = new NamedJdbcTemplate(connectionPool);
+    private final MemberRepository memberRepository = new MemberRepository(namedJdbcTemplate);
 
     @BeforeEach
     @DisplayName("테이블 초기화")
