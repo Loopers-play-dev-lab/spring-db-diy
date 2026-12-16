@@ -8,6 +8,8 @@ import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DataSourceProperties;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.namedparam.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -16,15 +18,16 @@ import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class MemberRepositoryTest {
-    private MemberRepository memberRepository;
+class NamedParameterJdbcMemberRepositoryTest {
+    private NamedParameterJdbcMemberRepository memberRepository;
 
     @BeforeEach
     void setUp() throws SQLException {
         DataSourceProperties props = DataSourceProperties.load("application.properties");
         DataSource connectionFactory = new DriverManagerDataSource(props.url(), props.username(), props.password());
         PooledDataSource dataSource = new PooledDataSource(connectionFactory, 5, Duration.ofSeconds(10));
-        memberRepository = new MemberRepository(dataSource);
+        NamedParameterJdbcTemplate jdbcTemplate = new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource));
+        memberRepository = new NamedParameterJdbcMemberRepository(jdbcTemplate);
         try (Connection connection = connectionFactory.getConnection();
                 Statement statement = connection.createStatement()) {
             statement.execute("runscript from 'classpath:/schema.sql'");
@@ -58,6 +61,20 @@ class MemberRepositoryTest {
         assertThatExceptionOfType(DataAccessException.class)
                 .isThrownBy(() -> memberRepository.save(new Member("memberA", 2000)))
                 .withCauseInstanceOf(SQLException.class);
+    }
+
+    @Test
+    void findAll() {
+        assertThat(memberRepository.findAll()).isEmpty();
+
+        Member memberA = new Member("memberA", 1000);
+        memberRepository.save(memberA);
+        Member memberB = new Member("memberB", 2000);
+        memberRepository.save(memberB);
+
+        assertThat(memberRepository.findAll())
+                .usingRecursiveFieldByFieldElementComparator()
+                .containsExactlyInAnyOrder(memberA, memberB);
     }
 
     @Test
