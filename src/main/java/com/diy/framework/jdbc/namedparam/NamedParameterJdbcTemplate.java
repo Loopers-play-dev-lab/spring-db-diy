@@ -2,7 +2,6 @@ package com.diy.framework.jdbc.namedparam;
 
 import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.RowMapper;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -17,32 +16,32 @@ public class NamedParameterJdbcTemplate {
     }
 
     public int update(String sql, Map<String, ?> paramMap) {
-        List<String> parameterNames = new ArrayList<>();
-        String parsedSql = PARAM.matcher(sql).replaceAll(match -> {
-            parameterNames.add(match.group(1));
-            return "?";
-        });
-        Object[] parameters = parameterNames.stream().map(paramMap::get).toArray();
-        return jdbcTemplate.update(parsedSql, parameters);
+        ParsedSql parsedSql = ParsedSql.parse(sql);
+        return jdbcTemplate.update(parsedSql.sql(), buildValueArray(parsedSql, paramMap));
     }
 
     public <T> List<T> query(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
-        List<String> parameterNames = new ArrayList<>();
-        String parsedSql = PARAM.matcher(sql).replaceAll(match -> {
-            parameterNames.add(match.group(1));
-            return "?";
-        });
-        Object[] parameters = parameterNames.stream().map(paramMap::get).toArray();
-        return jdbcTemplate.query(parsedSql, rowMapper, parameters);
+        ParsedSql parsedSql = ParsedSql.parse(sql);
+        Object[] parameters = buildValueArray(parsedSql, paramMap);
+        return jdbcTemplate.query(parsedSql.sql(), rowMapper, parameters);
     }
 
     public <T> T queryForObject(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
-        List<String> parameterNames = new ArrayList<>();
-        String parsedSql = PARAM.matcher(sql).replaceAll(match -> {
-            parameterNames.add(match.group(1));
-            return "?";
-        });
-        Object[] parameters = parameterNames.stream().map(paramMap::get).toArray();
-        return jdbcTemplate.queryForObject(parsedSql, rowMapper, parameters);
+        ParsedSql parsedSql = ParsedSql.parse(sql);
+        Object[] parameters = buildValueArray(parsedSql, paramMap);
+        return jdbcTemplate.queryForObject(parsedSql.sql(), rowMapper, parameters);
+    }
+
+    private Object[] buildValueArray(ParsedSql parsedSql, Map<String, ?> paramMap) {
+        return parsedSql
+            .namedParameters()
+            .stream()
+                .map(param -> {
+                    if (!paramMap.containsKey(param)) {
+                        throw new IllegalArgumentException();
+                    }
+                    return paramMap.get(param);
+                })
+                .toArray();
     }
 }
