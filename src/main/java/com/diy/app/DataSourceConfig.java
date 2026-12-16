@@ -6,6 +6,7 @@ import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 
 import static com.diy.app.ConnectionConst.*;
 
@@ -23,5 +24,10 @@ public class DataSourceConfig {
     @Bean
     public JdbcTemplate jdbcTemplate(final DataSource dataSource) {
         return new JdbcTemplate(dataSource);
+    }
+
+    @Bean
+    public NamedParameterJdbcTemplate namedParameterJdbcTemplate(final JdbcTemplate jdbcTemplate) {
+        return new NamedParameterJdbcTemplate(jdbcTemplate);
     }
 }

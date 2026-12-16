@@ -4,6 +4,7 @@ import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.IncorrectResultSizeDataAccessException;
 import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,8 @@ class MemberRepositoryTest {
     private static final int MONEY = 10000;
 
     private final DataSource dataSource = new DriverManagerDataSource(url, username, password);
-    private final MemberRepository repository = new MemberRepository(new JdbcTemplate(dataSource));
+    private final MemberRepository repository =
+            new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
 
     @BeforeEach
     void setUp() throws SQLException {

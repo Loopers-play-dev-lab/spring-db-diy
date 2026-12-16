@@ -29,6 +29,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+tasks.withType<JavaCompile> {
+    options.encoding = "UTF-8"
+}
+
 tasks.test {
     useJUnitPlatform()
 }
@@ -37,4 +41,5 @@ tasks.register<JavaExec>("run") {
     group = "application"
     mainClass.set("com.diy.app.DiyDbApplication")
     classpath = sourceSets["main"].runtimeClasspath
+    javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
 }
