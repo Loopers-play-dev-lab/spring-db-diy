@@ -1,15 +1,13 @@
 package com.diy.framework.jdbc.namedparam;
 
+import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.RowMapper;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 public class NamedParameterJdbcTemplate {
     private final JdbcTemplate jdbcTemplate;
-
-    private static final Pattern PARAM = Pattern.compile(":(\\w+)");
 
     public NamedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -22,25 +20,21 @@ public class NamedParameterJdbcTemplate {
 
     public <T> List<T> query(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
         ParsedSql parsedSql = ParsedSql.parse(sql);
-        Object[] parameters = buildValueArray(parsedSql, paramMap);
-        return jdbcTemplate.query(parsedSql.sql(), rowMapper, parameters);
+        return jdbcTemplate.query(parsedSql.sql(), rowMapper, buildValueArray(parsedSql, paramMap));
     }
 
     public <T> T queryForObject(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
         ParsedSql parsedSql = ParsedSql.parse(sql);
-        Object[] parameters = buildValueArray(parsedSql, paramMap);
-        return jdbcTemplate.queryForObject(parsedSql.sql(), rowMapper, parameters);
+        return jdbcTemplate.queryForObject(parsedSql.sql(), rowMapper, buildValueArray(parsedSql, paramMap));
     }
 
     private Object[] buildValueArray(ParsedSql parsedSql, Map<String, ?> paramMap) {
-        return parsedSql
-            .namedParameters()
-            .stream()
-                .map(param -> {
-                    if (!paramMap.containsKey(param)) {
-                        throw new IllegalArgumentException();
+        return parsedSql.parameterNames().stream()
+                .map(paramName -> {
+                    if (!paramMap.containsKey(paramName)) {
+                        throw new DataAccessException("No value provided for the parameter: " + paramName);
                     }
-                    return paramMap.get(param);
+                    return paramMap.get(paramName);
                 })
                 .toArray();
     }
