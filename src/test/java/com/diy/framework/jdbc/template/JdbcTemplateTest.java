@@ -9,8 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.List;
 
 import static com.diy.common.ConnectionConst.*;
 
@@ -27,45 +27,40 @@ public class JdbcTemplateTest {
     @Test
     @DisplayName("JDBC 콜백 템플릿 확인 테스트")
     public void test() throws SQLException {
-        jdbcTemplate.execute((PreparedStatementCreator) con -> {
-            String runScript = "RUNSCRIPT FROM 'classpath:schema.sql'";
-            return con.prepareStatement(runScript);
-        });
+        String runScript = "RUNSCRIPT FROM 'classpath:schema.sql'";
+        jdbcTemplate.execute(runScript);
 
-        int result = jdbcTemplate.update(con -> {
-                    String sql = "INSERT INTO member(member_id, money) VALUES(?, ?)";
-                    PreparedStatement preparedStatement = con.prepareStatement(sql);
-                    preparedStatement.setString(1, "memberTest");
-                    preparedStatement.setInt(2, 5000);
-                    return preparedStatement;
-                }
-        );
+        String insertSql = "INSERT INTO member(member_id, money) VALUES(?, ?)";
+        int result = jdbcTemplate.update(insertSql, "memberTest", 5000);
 
         Assertions.assertEquals(1, result);
 
-        Member member = jdbcTemplate.query(con -> {
-                    String sql = "SELECT * FROM member WHERE member_id = ?";
-                    PreparedStatement preparedStatement = con.prepareStatement(sql);
-                    preparedStatement.setString(1, "memberTest");
-                    return preparedStatement;
-                },
+        String selectSql = "SELECT * FROM member WHERE member_id = ?";
+        Member member = jdbcTemplate.queryForObject(selectSql,
                 resultSet -> {
-                    try {
-                        if (resultSet.next()) {
-                            Member member1 = new Member();
-                            member1.setMemberId(resultSet.getString("member_id"));
-                            member1.setMoney(resultSet.getInt("money"));
-                            return member1;
-                        }
-                        return null;
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                        return null;
-                    }
-                });
+                    Member member1 = new Member();
+                    member1.setMemberId(resultSet.getString("member_id"));
+                    member1.setMoney(resultSet.getInt("money"));
+                    return member1;
+                }, "memberTest");
 
         Assertions.assertNotNull(member);
         Assertions.assertEquals("memberTest", member.getMemberId());
         Assertions.assertEquals(5000, member.getMoney());
+
+        String insertSql2 = "INSERT INTO member(member_id, money) VALUES(?, ?)";
+        result = jdbcTemplate.update(insertSql2, "memberTest2", 10000);
+
+        Assertions.assertEquals(1, result);
+
+        String selectAllSql = "SELECT * FROM member";
+        List<Member> members = jdbcTemplate.query(selectAllSql, resultSet -> {
+            Member member1 = new Member();
+            member1.setMemberId(resultSet.getString("member_id"));
+            member1.setMoney(resultSet.getInt("money"));
+            return member1;
+        });
+
+        Assertions.assertEquals(2, members.size());
     }
 }

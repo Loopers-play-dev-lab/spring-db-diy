@@ -2,9 +2,9 @@ package com.diy.framework.jdbc.template;
 
 import com.diy.framework.jdbc.datasource.DataSource;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.List;
 
 public class JdbcTemplate implements JdbcOperator {
 
@@ -15,29 +15,58 @@ public class JdbcTemplate implements JdbcOperator {
     }
 
     @Override
-    public void execute(PreparedStatementCreator creator) throws SQLException {
+    public void execute(String sql) throws SQLException {
         try (var connection = dataSource.getConnection();
-             var statement = creator.createPreparedStatement(connection)) {
+             var statement = connection.prepareStatement(sql)) {
             statement.execute();
         }
     }
 
     @Override
-    public int update(PreparedStatementCreator creator) throws SQLException {
+    public int update(String sql, Object... args) throws SQLException {
         try (var connection = dataSource.getConnection();
-             var statement = creator.createPreparedStatement(connection)) {
+             var statement = connection.prepareStatement(sql)) {
+            for (int i = 0; i < args.length; i++) {
+                statement.setObject(i + 1, args[i]);
+            }
             return statement.executeUpdate();
         }
     }
 
     @Override
-    public <T> T query(PreparedStatementCreator creator, Function<ResultSet, T> callback) throws SQLException {
+    public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
         try (var connection = dataSource.getConnection();
-             var statement = creator.createPreparedStatement(connection);
-             ResultSet resultSet = statement.executeQuery()
+             var statement = connection.prepareStatement(sql);
         ) {
 
-            return callback.apply(resultSet);
+            for (int i = 0; i < args.length; i++) {
+                statement.setObject(i + 1, args[i]);
+            }
+
+            try (var resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) return null;
+                return rowMapper.apply(resultSet);
+            }
+
+        }
+    }
+
+    @Override
+    public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
+        try (var connection = dataSource.getConnection();
+             var statement = connection.prepareStatement(sql);
+        ) {
+            for (int i = 0; i < args.length; i++) {
+                statement.setObject(i + 1, args[i]);
+            }
+
+            try (var resultSet = statement.executeQuery()) {
+                var list = new ArrayList<T>();
+                while (resultSet.next()) {
+                    list.add(rowMapper.apply(resultSet));
+                }
+                return list;
+            }
         }
     }
 }

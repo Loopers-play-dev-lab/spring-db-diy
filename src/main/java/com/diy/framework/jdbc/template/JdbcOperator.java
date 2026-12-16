@@ -1,14 +1,15 @@
 package com.diy.framework.jdbc.template;
 
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.function.Function;
+import java.util.List;
 
 public interface JdbcOperator {
 
-    void execute(PreparedStatementCreator creator) throws SQLException;
+    void execute(String sql) throws SQLException;
 
-    int update(PreparedStatementCreator creator) throws SQLException;
+    int update(String sql, Object... args) throws SQLException;
 
-    <T> T query(PreparedStatementCreator creator, Function<ResultSet, T> callback) throws SQLException;
+    <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException;
+
+    <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException;
 }
