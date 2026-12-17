@@ -21,12 +21,21 @@ public class JdbcTemplate {
 
     // 저장, 수정, 삭제
     public int update(String sql, Object... args) {
-        return update(con -> createPreparedStatement(con, sql, args));
+        return execute(preparedStatementCreator(sql, args), PreparedStatement::executeUpdate);
     }
 
     // 다건 조회
     public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
-        return query(con -> createPreparedStatement(con, sql, args), rowMapper);
+        return execute(preparedStatementCreator(sql, args), pstmt -> {
+            try (ResultSet rs = pstmt.executeQuery()) {
+                List<T> list = new ArrayList<>();
+                int rowNum = 0;
+                while (rs.next()) {
+                    list.add(rowMapper.mapRow(rs, rowNum++));
+                }
+                return list;
+            }
+        });
     }
 
     // 단건 조회
@@ -38,44 +47,30 @@ public class JdbcTemplate {
         if (list.size() > 1) {
             throw new IllegalStateException("조회 결과가 단건이 아닌 " + list.size() + "건으로 다건 조회입니다.");
         }
-        return list.get(0);
+        return list.getFirst();
     }
 
-    private int update(PreparedStatementCreator creator) {
+    private PreparedStatementCreator preparedStatementCreator(String sql, Object[] args) {
+        return con -> {
+            PreparedStatement pstmt = con.prepareStatement(sql);
+            try {
+                for (int i = 0; i < args.length; i++) {
+                    pstmt.setObject(i + 1, args[i]);
+                }
+                return pstmt;
+            } catch (SQLException e) {
+                pstmt.close();
+                throw e;
+            }
+        };
+    }
+
+    private <T> T execute(PreparedStatementCreator creator, PreparedStatementCallback<T> action) {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con)) {
-            return pstmt.executeUpdate();
+            return action.doInPreparedStatement(pstmt);
         } catch (SQLException e) {
             throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
-        }
-    }
-
-    private <T> List<T> query(PreparedStatementCreator creator, RowMapper<T> rowMapper) {
-        try (Connection con = dataSource.getConnection();
-            PreparedStatement pstmt = creator.createPreparedStatement(con);
-            ResultSet rs = pstmt.executeQuery()) {
-            List<T> list = new ArrayList<>();
-            int rowNum = 0;
-            while (rs.next()) {
-                list.add(rowMapper.mapRow(rs, rowNum++));
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
-        }
-    }
-
-    private PreparedStatement createPreparedStatement(Connection con, String sql, Object... args) throws SQLException {
-        PreparedStatement pstmt = con.prepareStatement(sql);
-
-        try {
-            for (int i = 0; i < args.length; i++) {
-                pstmt.setObject(i + 1, args[i]);
-            }
-            return pstmt;
-        } catch (SQLException e) {
-            pstmt.close();
-            throw e;
         }
     }
 
