@@ -19,17 +19,17 @@ public class JdbcTemplate {
     private final DataSource dataSource;
 
     // 저장, 수정, 삭제
-    public int update(String sql, Object... args) throws SQLException {
+    public int update(String sql, Object... args) {
         return update(con -> createPreparedStatement(con, sql, args));
     }
 
     // 다건 조회
-    public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
+    public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
         return query(con -> createPreparedStatement(con, sql, args), rowMapper);
     }
 
     // 단건 조회
-    public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
+    public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) {
         List<T> list = query(sql, rowMapper, args);
         if (list.isEmpty()) {
             throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
@@ -40,17 +40,17 @@ public class JdbcTemplate {
         return list.get(0);
     }
 
-    private int update(PreparedStatementCreator creator) throws SQLException {
+    private int update(PreparedStatementCreator creator) {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con)) {
             return pstmt.executeUpdate();
         } catch (SQLException e) {
             log.error("db error", e);
-            throw e;
+            throw new RuntimeException(e);
         }
     }
 
-    private <T> List<T> query(PreparedStatementCreator creator, RowMapper<T> rowMapper) throws SQLException {
+    private <T> List<T> query(PreparedStatementCreator creator, RowMapper<T> rowMapper) {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con);
             ResultSet rs = pstmt.executeQuery()) {
@@ -62,7 +62,7 @@ public class JdbcTemplate {
             return list;
         } catch (SQLException e) {
             log.error("db error", e);
-            throw e;
+            throw new RuntimeException(e);
         }
     }
 

@@ -7,7 +7,6 @@ import com.diy.framework.jdbc.core.RowMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.sql.SQLException;
 import java.util.Map;
 
 
@@ -21,7 +20,7 @@ public class MemberRepository {
     private final RowMapper<Member> memberRowMapper = ((rs, rowNum) ->
         new Member(rs.getString("member_id"), rs.getInt("money")));
 
-    public Member save(Member member) throws SQLException {
+    public Member save(Member member) {
         final String sql = "insert into member (member_id, money) values (:memberId, :money)";
 
         jdbcTemplate.update(sql, Map.of("memberId", member.getMemberId(), "money", member.getMoney()));
@@ -29,19 +28,19 @@ public class MemberRepository {
         return member;
     }
 
-    public Member findByMemberId(String memberId) throws SQLException {
+    public Member findByMemberId(String memberId) {
         final String sql = "select * from member where member_id = :memberId";
 
         return jdbcTemplate.queryForObject(sql, Map.of("memberId", memberId), memberRowMapper);
     }
 
-    public void update(String memberId, int money) throws SQLException {
+    public void update(String memberId, int money) {
         final String sql = "update member set money = :money where member_id = :memberId";
 
         jdbcTemplate.update(sql, Map.of("money", money, "memberId", memberId));
     }
 
-    public void delete(String memberId) throws SQLException {
+    public void delete(String memberId) {
         final String sql = "delete from member where member_id = :memberId";
 
         jdbcTemplate.update(sql, Map.of("memberId", memberId));

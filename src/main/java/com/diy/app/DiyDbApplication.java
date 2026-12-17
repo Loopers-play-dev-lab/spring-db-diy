@@ -15,7 +15,7 @@ import java.sql.Statement;
  */
 public class DiyDbApplication {
 
-    public static void main(final String[] args) throws SQLException {
+    public static void main(final String[] args) {
         final ApplicationContext applicationContext = new ApplicationContext("com.diy");
         applicationContext.initialize();
 
@@ -26,15 +26,11 @@ public class DiyDbApplication {
 
         MemberRepository repository = applicationContext.getBean(MemberRepository.class);
 
-        Connection con = null;
-        Statement stmt = null;
-        try {
-            con = dataSource.getConnection();
-            stmt = con.createStatement();
+        try (Connection con = dataSource.getConnection();
+            Statement stmt = con.createStatement()) {
             stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        } finally {
-            if (stmt != null) stmt.close();
-            if (con != null) con.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
 
         repository.save(new Member("memberA", 10000));
