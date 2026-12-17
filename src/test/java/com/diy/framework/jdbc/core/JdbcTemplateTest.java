@@ -1,5 +1,6 @@
 package com.diy.framework.jdbc.core;
 
+import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
@@ -104,6 +105,16 @@ class JdbcTemplateTest {
         for (int i = 0; i < 10; i++) {
             cpTemplate.query(sql, memberIdMapper);
         }
+    }
+
+    @Test
+    @DisplayName("SQL 오류가 나면 DataAccessException으로 바꿔서 던진다")
+    void translatesSQLException() {
+        String wrongSql = "insert into member (memmmber_id, money) values (?, ?)";
+
+        assertThatThrownBy(() -> jdbcTemplate.update(wrongSql, "memberA", 10000))
+                .isInstanceOf(DataAccessException.class)
+                .hasCauseInstanceOf(SQLException.class);
     }
 
     private void insertMember(String memberId, int money) throws SQLException {

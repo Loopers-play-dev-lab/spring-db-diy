@@ -1,5 +1,6 @@
 package com.diy.framework.jdbc.core;
 
+import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.datasource.DataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,8 +46,7 @@ public class JdbcTemplate {
             PreparedStatement pstmt = creator.createPreparedStatement(con)) {
             return pstmt.executeUpdate();
         } catch (SQLException e) {
-            log.error("db error", e);
-            throw new RuntimeException(e);
+            throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
         }
     }
 
@@ -61,8 +61,7 @@ public class JdbcTemplate {
             }
             return list;
         } catch (SQLException e) {
-            log.error("db error", e);
-            throw new RuntimeException(e);
+            throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
         }
     }
 
