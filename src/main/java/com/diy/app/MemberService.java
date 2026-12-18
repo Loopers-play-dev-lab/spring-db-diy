@@ -1,34 +1,30 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.transaction.PlatformTransactionManager;
+import com.diy.framework.transaction.TransactionStatus;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 @Component
 public class MemberService {
 
-    private final DataSource dataSource;
+    private final PlatformTransactionManager transactionManager;
     private final MemberRepository memberRepository;
 
-    public MemberService(DataSource dataSource, MemberRepository memberRepository) {
-        this.dataSource = dataSource;
+    public MemberService(PlatformTransactionManager transactionManager, MemberRepository memberRepository) {
+        this.transactionManager = transactionManager;
         this.memberRepository = memberRepository;
     }
 
     public void transfer(String fromId, String toId, int money) throws SQLException {
-        try (Connection conn = dataSource.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                bizLogic(fromId, toId, money);
-                conn.commit();
-            } catch (SQLException | RuntimeException e) {
-                rollbackQuietly(conn, e);
-                throw e;
-            } finally {
-                conn.setAutoCommit(true);
-            }
+        TransactionStatus status = transactionManager.getTransaction();
+        try {
+            bizLogic(fromId, toId, money);
+            transactionManager.commit(status);
+        } catch (SQLException | RuntimeException e) {
+            rollbackQuietly(status, e);
+            throw e;
         }
     }
 
@@ -46,10 +42,13 @@ public class MemberService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다. memberId=" + memberId));
     }
 
-    private void rollbackQuietly(Connection conn, Exception cause) {
+    private void rollbackQuietly(TransactionStatus status, Exception cause) {
+        if (status.isCompleted()) {
+            return;
+        }
         try {
-            conn.rollback();
-        } catch (SQLException rollbackEx) {
+            transactionManager.rollback(status);
+        } catch (RuntimeException rollbackEx) {
             cause.addSuppressed(rollbackEx);
         }
     }

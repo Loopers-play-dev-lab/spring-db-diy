@@ -1,6 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.DataSourceTransactionManager;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
@@ -31,7 +32,7 @@ class MemberServiceTest {
     void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource(URL, "sa", "");
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = new MemberService(dataSource, memberRepository);
+        memberService = new MemberService(new DataSourceTransactionManager(dataSource), memberRepository);
 
         try (Connection conn = dataSource.getConnection();
              Statement stmt = conn.createStatement()) {
@@ -59,18 +60,15 @@ class MemberServiceTest {
     }
 
     @Test
-    @DisplayName("이체 중 예외 발생: 현재 구조에서는 트랜잭션이 적용되지 않아 출금만 반영되고 돈이 증발한다.")
-    void transferWithExceptionLosesMoney() throws SQLException {
+    @DisplayName("이체 중 예외 발생: 트랜잭션이 롤백되어 출금도 취소되고 돈이 증발하지 않는다.")
+    void transferWithExceptionRollsBack() throws SQLException {
         memberRepository.save(new Member(MEMBER_A, 10000));
         memberRepository.save(new Member(MEMBER_EX, 10000));
 
         assertThatThrownBy(() -> memberService.transfer(MEMBER_A, MEMBER_EX, 2000))
                 .isInstanceOf(IllegalStateException.class);
 
-        // Repository가 호출마다 새 커넥션을 얻으므로 서비스의 커넥션(autoCommit=false)에
-        // 건 트랜잭션이 적용되지 않는다. 첫 update(출금)는 이미 커밋되어 롤백되지 않는다.
-        assertThat(memberRepository.findById(MEMBER_A).get().getMoney()).isEqualTo(8000);
-        // 입금은 예외로 실행되지 못했으므로 그대로다. (A + ex 합계 2000 감소 = 돈 증발)
+        assertThat(memberRepository.findById(MEMBER_A).get().getMoney()).isEqualTo(10000);
         assertThat(memberRepository.findById(MEMBER_EX).get().getMoney()).isEqualTo(10000);
     }
 }
