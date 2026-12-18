@@ -20,26 +20,11 @@ public class JdbcTemplate {
     }
 
     public int update(String sql, Object... args) throws SQLException {
-        return update(conn -> conn.prepareStatement(sql), args);
-    }
-
-    private int update(PreparedStatementCreator psc, Object... args) throws SQLException {
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = psc.createPreparedStatement(conn)) {
-            bindArgs(pstmt, args);
-            return pstmt.executeUpdate();
-        }
+        return execute(conn -> conn.prepareStatement(sql), args, PreparedStatement::executeUpdate);
     }
 
     public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) throws SQLException {
-        return query(conn -> conn.prepareStatement(sql), rowMapper, args);
-    }
-
-    private <T> List<T> query(PreparedStatementCreator psc, RowMapper<T> rowMapper, Object... args) throws SQLException {
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement pstmt = psc.createPreparedStatement(conn)) {
-            bindArgs(pstmt, args);
-
+        return execute(conn -> conn.prepareStatement(sql), args, pstmt -> {
             try (ResultSet rs = pstmt.executeQuery()) {
                 List<T> results = new ArrayList<>();
                 while (rs.next()) {
@@ -47,6 +32,14 @@ public class JdbcTemplate {
                 }
                 return results;
             }
+        });
+    }
+
+    private <T> T execute(PreparedStatementCreator psc, Object[] args, PreparedStatementCallback<T> action) throws SQLException {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement pstmt = psc.createPreparedStatement(conn)) {
+            bindArgs(pstmt, args);
+            return action.doInPreparedStatement(pstmt);
         }
     }
 
