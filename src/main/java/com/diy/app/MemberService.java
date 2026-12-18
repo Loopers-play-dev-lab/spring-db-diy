@@ -3,29 +3,23 @@ package com.diy.app;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.transaction.PlatformTransactionManager;
 import com.diy.framework.transaction.TransactionStatus;
+import com.diy.framework.transaction.support.TransactionTemplate;
 
 import java.sql.SQLException;
 
 @Component
 public class MemberService {
 
-    private final PlatformTransactionManager transactionManager;
+    private final TransactionTemplate transactionTemplate;
     private final MemberRepository memberRepository;
 
     public MemberService(PlatformTransactionManager transactionManager, MemberRepository memberRepository) {
-        this.transactionManager = transactionManager;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.memberRepository = memberRepository;
     }
 
     public void transfer(String fromId, String toId, int money) throws SQLException {
-        TransactionStatus status = transactionManager.getTransaction();
-        try {
-            bizLogic(fromId, toId, money);
-            transactionManager.commit(status);
-        } catch (SQLException | RuntimeException e) {
-            rollbackQuietly(status, e);
-            throw e;
-        }
+        transactionTemplate.executeWithoutResult(status -> bizLogic(fromId, toId, money));
     }
 
     private void bizLogic(String fromId, String toId, int money) throws SQLException {
@@ -40,17 +34,6 @@ public class MemberService {
     private Member findMember(String memberId) throws SQLException {
         return memberRepository.findById(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다. memberId=" + memberId));
-    }
-
-    private void rollbackQuietly(TransactionStatus status, Exception cause) {
-        if (status.isCompleted()) {
-            return;
-        }
-        try {
-            transactionManager.rollback(status);
-        } catch (RuntimeException rollbackEx) {
-            cause.addSuppressed(rollbackEx);
-        }
     }
 
     private void validate(Member to) {
