@@ -4,6 +4,8 @@ import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.pool.SimpleConnectionPool;
 
 import java.time.Duration;
@@ -23,5 +25,15 @@ public class DataSourceConfig {
     public DataSource dataSource() {
         return new SimpleConnectionPool(
                 new DriverManagerDataSource(URL, USERNAME, PASSWORD), MIN_IDLE, MAX_POOL_SIZE, CONNECTION_TIMEOUT);
+    }
+
+    @Bean
+    public JdbcTemplate jdbcTemplate(DataSource dataSource) {
+        return new JdbcTemplate(dataSource);
+    }
+
+    @Bean
+    public NamedParameterJdbcTemplate namedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) {
+        return new NamedParameterJdbcTemplate(jdbcTemplate);
     }
 }
