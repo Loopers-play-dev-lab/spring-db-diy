@@ -3,6 +3,8 @@ package com.diy.app;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,7 +12,8 @@ import org.junit.jupiter.api.Test;
 class MemberServiceTest extends DbTest {
 
 	private final MemberRepository memberRepository = new MemberRepository(dataSource);
-	private final MemberService memberService = new MemberService(dataSource, memberRepository);
+	private final MemberService memberService =
+		new MemberService(new DataSourceTransactionManager(dataSource), memberRepository);
 
 	@Nested
 	@DisplayName("MemberService - transfer")

@@ -5,8 +5,10 @@ import java.sql.SQLException;
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import com.diy.framework.jdbc.datasource.DiyConnectionPool;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
+import com.diy.framework.transaction.PlatformTransactionManager;
 
 @Component
 public class DataSourceConfig {
@@ -23,5 +25,10 @@ public class DataSourceConfig {
 		);
 
 		return new DiyConnectionPool(driverManagerDataSource, POOL_SIZE, CONNECTION_TIMEOUT_MILLIS);
+	}
+
+	@Bean
+	public PlatformTransactionManager transactionManager(final DataSource dataSource) {
+		return new DataSourceTransactionManager(dataSource);
 	}
 }

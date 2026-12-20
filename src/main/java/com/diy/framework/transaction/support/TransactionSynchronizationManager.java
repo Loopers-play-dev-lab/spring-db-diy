@@ -5,6 +5,7 @@ import java.sql.Connection;
 public final class TransactionSynchronizationManager {
 
 	private static final ThreadLocal<Connection> CONNECTION = new ThreadLocal<>();
+	private static final ThreadLocal<Boolean> ROLLBACK_ONLY = ThreadLocal.withInitial(() -> false);
 
 	private TransactionSynchronizationManager() {
 	}
@@ -19,5 +20,14 @@ public final class TransactionSynchronizationManager {
 
 	public static void unbindConnection() {
 		CONNECTION.remove();
+		ROLLBACK_ONLY.remove();
+	}
+
+	public static void setRollbackOnly() {
+		ROLLBACK_ONLY.set(true);
+	}
+
+	public static boolean isRollbackOnly() {
+		return ROLLBACK_ONLY.get();
 	}
 }
