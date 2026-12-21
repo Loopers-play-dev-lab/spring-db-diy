@@ -40,25 +40,16 @@ public class JdbcTemplate {
 	}
 
 	public int update(final String sql, final Object... params) throws SQLException {
-		return update(connection -> {
-			final PreparedStatement statement = connection.prepareStatement(sql);
-			for (int i = 0; i < params.length; i++) {
-				statement.setObject(i + 1, params[i]);
-			}
-			return statement;
-		});
+		return update(preparedStatementCreator(sql, params));
 	}
 
-	public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
+	public <T> List<T> query(final PreparedStatementCreator creator, final RowMapper<T> rowMapper) throws SQLException {
 		Connection con = null;
 		PreparedStatement statement = null;
 		ResultSet rs = null;
 		try {
 			con = dataSource.getConnection();
-			statement = con.prepareStatement(sql);
-			for (int i = 0; i < params.length; i++) {
-				statement.setObject(i + 1, params[i]);
-			}
+			statement = creator.createPreparedStatement(con);
 			rs = statement.executeQuery();
 			final List<T> result = new ArrayList<>();
 			while(rs.next()){
@@ -92,6 +83,10 @@ public class JdbcTemplate {
 		}
 	}
 
+	public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
+		return query(preparedStatementCreator(sql, params), rowMapper);
+	}
+
 	public <T> T queryForObject(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
 		final List<T> results = query(sql, rowMapper, params);
 		if (results.isEmpty()) {
@@ -103,4 +98,18 @@ public class JdbcTemplate {
 		return results.get(0);
 	}
 
+	private PreparedStatementCreator preparedStatementCreator(final String sql, final Object... params) {
+		return connection -> {
+			final PreparedStatement statement = connection.prepareStatement(sql);
+			try {
+				for (int i = 0; i < params.length; i++) {
+					statement.setObject(i + 1, params[i]);
+				}
+				return statement;
+			} catch (SQLException e) {
+				statement.close();
+				throw e;
+			}
+		};
+	}
 }
