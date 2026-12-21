@@ -7,6 +7,8 @@ import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 
 @Component
 public class DataSourceConfig {
@@ -17,5 +19,19 @@ public class DataSourceConfig {
 		return new ConnectionPool(
 			new DriverManagerDataSource("jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1", "sa", ""),10,3000
 		);
+	}
+
+	@Bean
+	public JdbcTemplate jdbcTemplate(
+		final DataSource dataSource
+	) throws SQLException {
+		return new JdbcTemplate(dataSource);
+	}
+
+	@Bean
+	public NamedParameterJdbcTemplate namedParameterJdbcTemplate(
+		final JdbcTemplate jdbcTemplate
+	)throws  SQLException {
+		return new NamedParameterJdbcTemplate(jdbcTemplate);
 	}
 }

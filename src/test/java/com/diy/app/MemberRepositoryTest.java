@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.JdbcTemplate;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 
 class MemberRepositoryTest {
 	private static final String URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
@@ -26,7 +28,7 @@ class MemberRepositoryTest {
 	@BeforeEach
 	void setUp() throws SQLException {
 		Connection initConnection = null;
-		memberRepository = new MemberRepository(new ConnectionPool(new DriverManagerDataSource(URL,USERNAME,PASSWORD),2,100));
+		memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(new ConnectionPool(new DriverManagerDataSource(URL,USERNAME,PASSWORD),2,100))));
 		try{
 			initConnection = DriverManager.getConnection(INIT_URL, USERNAME, PASSWORD);
 		}finally{
