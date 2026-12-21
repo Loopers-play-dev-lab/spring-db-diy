@@ -94,7 +94,13 @@ public class JdbcTemplate {
 
 	public <T> T queryForObject(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
 		final List<T> results = query(sql, rowMapper, params);
-		return results.isEmpty() ? null : results.get(0);
+		if (results.isEmpty()) {
+			return null;
+		}
+		if (results.size() > 1) {
+			throw new IncorrectResultSizeException(1, results.size());
+		}
+		return results.get(0);
 	}
 
 }

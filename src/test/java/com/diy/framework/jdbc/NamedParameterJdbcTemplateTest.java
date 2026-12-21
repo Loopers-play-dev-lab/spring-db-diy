@@ -147,5 +147,27 @@ class NamedParameterJdbcTemplateTest {
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining("memberId");
 		}
+
+		@Test
+		@DisplayName("queryForObject 결과가 여러 건이면 예외를 던진다")
+		void queryForObjectWithMultipleRows() throws SQLException {
+			template.update("insert into member(member_id, money) values(:memberId, :money)",
+				Map.of("memberId", "memberB", "money", 20000));
+
+			assertThatThrownBy(() -> template.queryForObject(
+				"select member_id from member", Map.of(), MEMBER_ID))
+				.isInstanceOf(IncorrectResultSizeException.class)
+				.hasMessageContaining("2건");
+		}
+
+		@Test
+		@DisplayName("queryForObject 결과가 없으면 null 을 돌려준다")
+		void queryForObjectWithNoRow() throws SQLException {
+			final String found = template.queryForObject(
+				"select member_id from member where member_id = :memberId",
+				Map.of("memberId", "nobody"), MEMBER_ID);
+
+			assertThat(found).isNull();
+		}
 	}
 }
