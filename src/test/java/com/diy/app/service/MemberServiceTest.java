@@ -8,6 +8,7 @@ import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import com.diy.framework.tx.TransactionSynchronizationManager;
+import com.diy.framework.tx.TransactionTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class MemberServiceTest {
     void setUp() throws SQLException {
         dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = new MemberService(new DataSourceTransactionManager(dataSource), memberRepository);
+        memberService = new MemberService(new TransactionTemplate(new DataSourceTransactionManager(dataSource)), memberRepository);
 
         try (Connection con = dataSource.getConnection();
             Statement stmt = con.createStatement()) {

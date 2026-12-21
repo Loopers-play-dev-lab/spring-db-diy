@@ -2,8 +2,7 @@ package com.diy.app.service;
 
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
-import com.diy.framework.tx.PlatformTransactionManager;
-import com.diy.framework.tx.TransactionStatus;
+import com.diy.framework.tx.TransactionTemplate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,19 +10,11 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class MemberService {
 
-    private final PlatformTransactionManager txManager;
+    private final TransactionTemplate txTemplate;
     private final MemberRepository memberRepository;
 
     public void transfer(String fromId, String toId, int money) {
-        final TransactionStatus status = txManager.getTransaction();
-
-        try {
-            bizLogic(fromId, toId, money);
-        } catch (RuntimeException e) {
-            txManager.rollback(status);
-            throw e;
-        }
-        txManager.commit(status);
+        txTemplate.executeWithoutResult(status -> bizLogic(fromId, toId, money));
     }
 
     private void bizLogic(String fromId, String toId, int money) {
