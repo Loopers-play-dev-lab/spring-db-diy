@@ -6,6 +6,7 @@ import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.tx.TransactionSynchronizationManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,12 +21,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MemberServiceTest {
 
+    private DataSource dataSource;
     private MemberRepository memberRepository;
     private MemberService memberService;
 
     @BeforeEach
     void setUp() throws SQLException {
-        DataSource dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
+        dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
         memberService = new MemberService(dataSource, memberRepository);
 
@@ -45,6 +47,8 @@ class MemberServiceTest {
 
         assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(5000);
         assertThat(memberRepository.findByMemberId("memberB").getMoney()).isEqualTo(15000);
+
+        assertThat(TransactionSynchronizationManager.getResource(dataSource)).isNull();
     }
 
     @Test
@@ -58,5 +62,7 @@ class MemberServiceTest {
 
         assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(10000);
         assertThat(memberRepository.findByMemberId("ex").getMoney()).isEqualTo(10000);
+
+        assertThat(TransactionSynchronizationManager.getResource(dataSource)).isNull();
     }
 }

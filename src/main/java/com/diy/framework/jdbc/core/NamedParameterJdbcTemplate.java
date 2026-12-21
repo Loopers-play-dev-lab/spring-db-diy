@@ -3,7 +3,6 @@ package com.diy.framework.jdbc.core;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,31 +22,16 @@ public class NamedParameterJdbcTemplate {
         return jdbcTemplate.update(parsed.sql(), toArgs(parsed.paramNames(), paramMap));
     }
 
-    public int update(Connection con, String sql, Map<String, ?> paramMap) {
-        ParsedSql parsed = parse(sql);
-        return jdbcTemplate.update(con, parsed.sql(), toArgs(parsed.paramNames(), paramMap));
-    }
-
     // 다건 조회
     public <T> List<T> query(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
         ParsedSql parsed = parse(sql);
         return jdbcTemplate.query(parsed.sql(), rowMapper, toArgs(parsed.paramNames(), paramMap));
     }
 
-    public <T> List<T> query(Connection con, String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
-        ParsedSql parsed = parse(sql);
-        return jdbcTemplate.query(con, parsed.sql(), rowMapper, toArgs(parsed.paramNames(), paramMap));
-    }
-
     // 단건 조회
     public <T> T queryForObject(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
         ParsedSql parsed = parse(sql);
         return jdbcTemplate.queryForObject(parsed.sql(), rowMapper, toArgs(parsed.paramNames(), paramMap));
-    }
-
-    public <T> T queryForObject(Connection con, String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) {
-        ParsedSql parsed = parse(sql);
-        return jdbcTemplate.queryForObject(con, parsed.sql(), rowMapper, toArgs(parsed.paramNames(), paramMap));
     }
 
     /**
