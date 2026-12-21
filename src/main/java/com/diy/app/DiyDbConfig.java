@@ -34,4 +34,9 @@ public class DiyDbConfig {
     public NamedParameterJdbcTemplate namedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) {
         return new NamedParameterJdbcTemplate(jdbcTemplate);
     }
+
+    @Bean
+    public MemberRepository memberRepository(JdbcTemplate jdbcTemplate) {
+        return new JdbcMemberRepository(jdbcTemplate);
+    }
 }

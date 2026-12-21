@@ -1,5 +1,6 @@
 package com.diy.framework.jdbc;
 
+import com.diy.framework.jdbc.datasource.DataSourceUtils;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -54,11 +55,13 @@ public class JdbcTemplate {
     }
 
     public <T> T execute(PreparedStatementCreator psc, PreparedStatementCallback<T> action) {
-        try (Connection con = dataSource.getConnection();
-                PreparedStatement ps = psc.createPreparedStatement(con)) {
+        Connection con = DataSourceUtils.getConnection(dataSource);
+        try (PreparedStatement ps = psc.createPreparedStatement(con)) {
             return action.doInPreparedStatement(ps);
         } catch (SQLException e) {
             throw new DataAccessException(e);
+        } finally {
+            DataSourceUtils.releaseConnection(con, dataSource);
         }
     }
 
