@@ -39,6 +39,10 @@ public class MemberRepository {
 		jdbcTemplate.update(sql, Map.of("money",money,"memberId",memberId));
 	}
 
+	public void update(final Member member) throws SQLException {
+		this.update(member.getMemberId(), member.getMoney());
+	}
+
 	public void delete( final String memberId) throws SQLException {
 		final String sql = "delete from member where member_id = :memberId";
 		jdbcTemplate.update(sql, Map.of("memberId", memberId));

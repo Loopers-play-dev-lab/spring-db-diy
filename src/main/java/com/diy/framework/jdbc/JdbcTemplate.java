@@ -18,7 +18,7 @@ public class JdbcTemplate {
 		Connection con = null;
 		PreparedStatement statement = null;
 		try{
-			con = dataSource.getConnection();
+			con = DataSourceUtils.getConnection(dataSource);
 			statement = creator.createPreparedStatement(con);
 			return statement.executeUpdate();
 		}finally{
@@ -29,12 +29,10 @@ public class JdbcTemplate {
 					e.printStackTrace();
 				}
 			}
-			if(con != null){
-				try{
-					con.close();
-				}catch(SQLException e){
-					e.printStackTrace();
-				}
+			try{
+				DataSourceUtils.releaseConnection(con, dataSource);
+			}catch(SQLException e){
+				e.printStackTrace();
 			}
 		}
 	}
@@ -73,12 +71,10 @@ public class JdbcTemplate {
 				}
 			}
 
-			if(con != null){
-				try{
-					con.close();
-				}catch(SQLException e){
-					e.printStackTrace();
-				}
+			try{
+				DataSourceUtils.releaseConnection(con, dataSource);
+			}catch(SQLException e){
+				e.printStackTrace();
 			}
 		}
 	}
