@@ -7,6 +7,7 @@ import com.diy.framework.jdbc.core.RowMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.sql.Connection;
 import java.util.Map;
 
 
@@ -34,10 +35,22 @@ public class MemberRepository {
         return jdbcTemplate.queryForObject(sql, Map.of("memberId", memberId), memberRowMapper);
     }
 
+    public Member findByMemberId(Connection con, String memberId) {
+        final String sql = "select * from member where member_id = :memberId";
+
+        return jdbcTemplate.queryForObject(con, sql, Map.of("memberId", memberId), memberRowMapper);
+    }
+
     public void update(String memberId, int money) {
         final String sql = "update member set money = :money where member_id = :memberId";
 
         jdbcTemplate.update(sql, Map.of("money", money, "memberId", memberId));
+    }
+
+    public void update(Connection con, String memberId, int money) {
+        final String sql = "update member set money = :money where member_id = :memberId";
+
+        jdbcTemplate.update(con, sql, Map.of("money", money, "memberId", memberId));
     }
 
     public void delete(String memberId) {

@@ -24,6 +24,10 @@ public class JdbcTemplate {
         return execute(preparedStatementCreator(sql, args), PreparedStatement::executeUpdate);
     }
 
+    public int update(Connection con, String sql, Object... args) {
+        return execute(con, preparedStatementCreator(sql, args), PreparedStatement::executeUpdate);
+    }
+
     // 다건 조회
     public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
         return execute(preparedStatementCreator(sql, args), pstmt -> {
@@ -38,9 +42,33 @@ public class JdbcTemplate {
         });
     }
 
+    public <T> List<T> query(Connection con, String sql, RowMapper<T> rowMapper, Object... args) {
+        return execute(con, preparedStatementCreator(sql, args), pstmt -> {
+            try (ResultSet rs = pstmt.executeQuery()) {
+                List<T> list = new ArrayList<>();
+                int rowNum = 0;
+                while (rs.next()) {
+                    list.add(rowMapper.mapRow(rs, rowNum++));
+                }
+                return list;
+            }
+        });
+    }
+
     // 단건 조회
     public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... args) {
         List<T> list = query(sql, rowMapper, args);
+        if (list.isEmpty()) {
+            throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
+        }
+        if (list.size() > 1) {
+            throw new IllegalStateException("조회 결과가 단건이 아닌 " + list.size() + "건으로 다건 조회입니다.");
+        }
+        return list.getFirst();
+    }
+
+    public <T> T queryForObject(Connection con, String sql, RowMapper<T> rowMapper, Object... args) {
+        List<T> list = query(con, sql, rowMapper, args);
         if (list.isEmpty()) {
             throw new NoSuchElementException("조회 결과가 존재하지 않습니다.");
         }
@@ -65,9 +93,19 @@ public class JdbcTemplate {
         };
     }
 
+    // 커넥션 직접 얻고, 닫음
     private <T> T execute(PreparedStatementCreator creator, PreparedStatementCallback<T> action) {
         try (Connection con = dataSource.getConnection();
             PreparedStatement pstmt = creator.createPreparedStatement(con)) {
+            return action.doInPreparedStatement(pstmt);
+        } catch (SQLException e) {
+            throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
+        }
+    }
+
+    // 커넥션을 파라미터로 전달받아 사용 후 커넥션 닫지 않음
+    private <T> T execute(Connection con, PreparedStatementCreator creator, PreparedStatementCallback<T> action) {
+        try (PreparedStatement pstmt = creator.createPreparedStatement(con)) {
             return action.doInPreparedStatement(pstmt);
         } catch (SQLException e) {
             throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
