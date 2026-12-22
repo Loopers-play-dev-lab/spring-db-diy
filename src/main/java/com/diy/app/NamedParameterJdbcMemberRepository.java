@@ -1,8 +1,8 @@
 package com.diy.app;
 
-import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.RowMapper;
-import com.diy.framework.jdbc.namedparam.NamedParameterJdbcTemplate;
+import com.diy.framework.dao.DataAccessException;
+import com.diy.framework.jdbc.core.RowMapper;
+import com.diy.framework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -1,5 +1,8 @@
-package com.diy.framework.jdbc;
+package com.diy.framework.jdbc.core;
 
+import com.diy.framework.dao.DataAccessException;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceUtils;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,13 +18,10 @@ public class JdbcTemplate {
     }
 
     public int update(String sql, PreparedStatementSetter pss) {
-        try (Connection conn = dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        return execute(sql, ps -> {
             pss.setValues(ps);
             return ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new DataAccessException(e);
-        }
+        });
     }
 
     public int update(String sql, Object... parameters) {
@@ -29,10 +29,8 @@ public class JdbcTemplate {
     }
 
     public <T> List<T> query(String sql, PreparedStatementSetter pss, RowMapper<T> rowMapper) {
-        try (Connection conn = this.dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
+        return execute(sql, ps -> {
             pss.setValues(ps);
-
             try (ResultSet rs = ps.executeQuery()) {
                 List<T> result = new ArrayList<>();
                 while (rs.next()) {
@@ -40,9 +38,7 @@ public class JdbcTemplate {
                 }
                 return result;
             }
-        } catch (SQLException e) {
-            throw new DataAccessException(e);
-        }
+        });
     }
 
     public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... parameters) {
@@ -50,7 +46,7 @@ public class JdbcTemplate {
     }
 
     public <T> T queryForObject(String sql, RowMapper<T> rowMapper, Object... parameters) {
-        List<T> result = query(sql, createPreparedStatementSetter(parameters), rowMapper);
+        List<T> result = query(sql, rowMapper, parameters);
         if (result.isEmpty()) {
             return null;
         }
@@ -58,6 +54,21 @@ public class JdbcTemplate {
             throw new DataAccessException("Incorrect result size: expected 1, actual " + result.size());
         }
         return result.getFirst();
+    }
+
+    public <T> T execute(PreparedStatementCreator psc, PreparedStatementCallback<T> action) {
+        Connection con = DataSourceUtils.getConnection(dataSource);
+        try (PreparedStatement ps = psc.createPreparedStatement(con)) {
+            return action.doInPreparedStatement(ps);
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
+        } finally {
+            DataSourceUtils.releaseConnection(con, dataSource);
+        }
+    }
+
+    public <T> T execute(String sql, PreparedStatementCallback<T> action) {
+        return execute(con -> con.prepareStatement(sql), action);
     }
 
     private PreparedStatementSetter createPreparedStatementSetter(Object... parameters) {

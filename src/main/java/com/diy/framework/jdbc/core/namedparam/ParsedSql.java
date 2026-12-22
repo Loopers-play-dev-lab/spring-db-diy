@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc.namedparam;
+package com.diy.framework.jdbc.core.namedparam;
 
 import java.util.List;
 import java.util.regex.Pattern;

@@ -3,9 +3,9 @@ package com.diy.framework.jdbc.pool;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.DataSourceProperties;
-import com.diy.framework.jdbc.DriverManagerDataSource;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceProperties;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
