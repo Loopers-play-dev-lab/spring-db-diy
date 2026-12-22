@@ -2,6 +2,7 @@ package com.diy.app.service;
 
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.jdbc.TestSchema;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
@@ -13,9 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import static com.diy.framework.jdbc.TestDbConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,10 +32,7 @@ class MemberServiceTest {
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
         memberService = new MemberService(new TransactionTemplate(new DataSourceTransactionManager(dataSource)), memberRepository);
 
-        try (Connection con = dataSource.getConnection();
-            Statement stmt = con.createStatement()) {
-            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        }
+        TestSchema.reset(dataSource);
     }
 
     @Test

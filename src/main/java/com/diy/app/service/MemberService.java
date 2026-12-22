@@ -5,9 +5,7 @@ import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.tx.TransactionTemplate;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @Component
 public class MemberService {

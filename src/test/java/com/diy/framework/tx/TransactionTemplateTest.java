@@ -1,5 +1,6 @@
 package com.diy.framework.tx;
 
+import com.diy.framework.jdbc.TestSchema;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
@@ -8,9 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import static com.diy.framework.jdbc.TestDbConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,10 +27,7 @@ class TransactionTemplateTest {
         jdbcTemplate = new JdbcTemplate(dataSource);
         txTemplate = new TransactionTemplate(new DataSourceTransactionManager(dataSource));
 
-        try (Connection con = dataSource.getConnection();
-            Statement stmt = con.createStatement()) {
-            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        }
+        TestSchema.reset(dataSource);
     }
 
     @Test
