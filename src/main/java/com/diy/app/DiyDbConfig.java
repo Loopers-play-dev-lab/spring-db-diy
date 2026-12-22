@@ -2,11 +2,11 @@ package com.diy.app;
 
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.DataSourceProperties;
-import com.diy.framework.jdbc.DriverManagerDataSource;
-import com.diy.framework.jdbc.JdbcTemplate;
-import com.diy.framework.jdbc.namedparam.NamedParameterJdbcTemplate;
+import com.diy.framework.jdbc.core.JdbcTemplate;
+import com.diy.framework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceProperties;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.SQLException;
 import java.time.Duration;

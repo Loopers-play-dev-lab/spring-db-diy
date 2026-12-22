@@ -7,7 +7,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
 
 import com.diy.framework.context.ApplicationContext;
-import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.datasource.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;

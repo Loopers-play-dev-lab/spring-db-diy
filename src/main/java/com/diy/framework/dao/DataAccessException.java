@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc;
+package com.diy.framework.dao;
 
 public class DataAccessException extends RuntimeException {
     public DataAccessException(Throwable cause) {

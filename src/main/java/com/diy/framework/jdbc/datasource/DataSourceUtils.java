@@ -1,8 +1,7 @@
 package com.diy.framework.jdbc.datasource;
 
-import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.transaction.TransactionSynchronizationManager;
+import com.diy.framework.dao.DataAccessException;
+import com.diy.framework.transaction.support.TransactionSynchronizationManager;
 import java.sql.Connection;
 import java.sql.SQLException;
 

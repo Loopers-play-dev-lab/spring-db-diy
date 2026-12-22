@@ -1,10 +1,10 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.dao.DataAccessException;
+import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DataSourceUtils;
-import com.diy.framework.transaction.TransactionSynchronizationManager;
+import com.diy.framework.transaction.support.TransactionSynchronizationManager;
 import java.sql.Connection;
 import java.sql.SQLException;
 

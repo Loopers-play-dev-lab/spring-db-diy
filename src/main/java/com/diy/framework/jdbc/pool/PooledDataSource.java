@@ -1,6 +1,6 @@
 package com.diy.framework.jdbc.pool;
 
-import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.datasource.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLTransientConnectionException;
