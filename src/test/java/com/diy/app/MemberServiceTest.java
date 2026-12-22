@@ -14,6 +14,7 @@ import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
+import com.diy.framework.transaction.DataSourceTransactionManager;
 
 class MemberServiceTest {
 	private static final String URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
@@ -40,7 +41,7 @@ class MemberServiceTest {
 		}
 		final ConnectionPool connectionPool = new ConnectionPool(new DriverManagerDataSource(URL, USERNAME, PASSWORD), 2, 100);
 		memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(connectionPool)));
-		memberService = new MemberService(connectionPool, memberRepository);
+		memberService = new MemberService(new DataSourceTransactionManager(connectionPool), memberRepository);
 	}
 
 	@Test

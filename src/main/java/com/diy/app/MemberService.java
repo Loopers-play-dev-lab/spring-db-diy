@@ -1,29 +1,25 @@
 package com.diy.app;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.TransactionSynchronizationManager;
+import com.diy.framework.transaction.PlatformTransactionManager;
+import com.diy.framework.transaction.TransactionDefinition;
+import com.diy.framework.transaction.TransactionStatus;
 
 @Component
 public class MemberService {
-	private final DataSource dataSource;
+	private final PlatformTransactionManager ptm;
 	private final MemberRepository memberRepository;
 
-	public MemberService(final DataSource dataSource, final MemberRepository memberRepository) {
-		this.dataSource = dataSource;
+	public MemberService(final PlatformTransactionManager ptm, final MemberRepository memberRepository) {
+		this.ptm = ptm;
 		this.memberRepository = memberRepository;
 	}
 
 	public void transfer(String fromId, String toId, int money) throws SQLException {
-		Connection conn = null;
+		TransactionStatus status = ptm.getTransaction(new TransactionDefinition());
 		try {
-			conn = dataSource.getConnection();
-			conn.setAutoCommit(false);
-			TransactionSynchronizationManager.bindResource(dataSource, conn);
-
 			final Member from = this.memberRepository.findById(fromId);
 			final Member to = this.memberRepository.findById(toId);
 
@@ -33,17 +29,10 @@ public class MemberService {
 			}
 			memberRepository.update(new Member(toId, to.getMoney() + money));
 
-			conn.commit();
+			ptm.commit(status);
 		} catch (Exception e) {
-			if (conn != null) {
-				conn.rollback();
-			}
+			ptm.rollback(status);
 			throw e;
-		} finally {
-			if (conn != null) {
-				TransactionSynchronizationManager.unbindResource(dataSource);
-				conn.close();
-			}
 		}
 	}
 }
