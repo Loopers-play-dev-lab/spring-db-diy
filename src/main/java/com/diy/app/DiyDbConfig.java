@@ -10,6 +10,7 @@ import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import com.diy.framework.transaction.PlatformTransactionManager;
+import com.diy.framework.transaction.support.TransactionTemplate;
 import java.sql.SQLException;
 import java.time.Duration;
 
@@ -40,6 +41,11 @@ public class DiyDbConfig {
     @Bean
     public NamedParameterJdbcTemplate namedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) {
         return new NamedParameterJdbcTemplate(jdbcTemplate);
+    }
+
+    @Bean
+    public TransactionTemplate transactionTemplate(PlatformTransactionManager transactionManager) {
+        return new TransactionTemplate(transactionManager);
     }
 
     @Bean

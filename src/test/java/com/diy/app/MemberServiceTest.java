@@ -8,7 +8,7 @@ import static org.mockito.Mockito.spy;
 
 import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.transaction.PlatformTransactionManager;
+import com.diy.framework.transaction.support.TransactionTemplate;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class MemberServiceTest {
     MemberService memberService;
     MemberRepository memberRepository;
-    PlatformTransactionManager transactionManager;
+    TransactionTemplate transactionTemplate;
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -27,7 +27,7 @@ class MemberServiceTest {
 
         memberService = context.getBean(MemberService.class);
         memberRepository = context.getBean(MemberRepository.class);
-        transactionManager = context.getBean(PlatformTransactionManager.class);
+        transactionTemplate = context.getBean(TransactionTemplate.class);
 
         DataSource dataSource = context.getBean(DataSource.class);
         try (Connection connection = dataSource.getConnection();
@@ -58,7 +58,7 @@ class MemberServiceTest {
         doThrow(IllegalStateException.class)
                 .when(failingMemberRepository)
                 .update(argThat(m -> m.getMemberId().equals("ex")));
-        memberService = new MemberService(transactionManager, failingMemberRepository);
+        memberService = new MemberService(failingMemberRepository, transactionTemplate);
 
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() -> memberService.transfer("memberA", "ex", 500));
