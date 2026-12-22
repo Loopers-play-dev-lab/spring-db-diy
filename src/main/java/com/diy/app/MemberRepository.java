@@ -1,7 +1,6 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.template.JdbcTemplate;
 import com.diy.framework.jdbc.template.NamedJdbcTemplate;
 
 import java.sql.SQLException;

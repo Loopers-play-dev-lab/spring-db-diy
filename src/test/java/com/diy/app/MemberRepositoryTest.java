@@ -20,7 +20,8 @@ public class MemberRepositoryTest {
 
     private final DataSource dataSource = new DriverManagerDataSource(JDBC_URL, JDBC_USER_NAME, JDBC_PASSWORD);
     private final DataSource connectionPool = new ConnectionPool(dataSource, 10, 30000);
-    private final NamedJdbcTemplate namedJdbcTemplate = new NamedJdbcTemplate(connectionPool);
+    private final JdbcTemplate jdbcTemplate = new JdbcTemplate(connectionPool);
+    private final NamedJdbcTemplate namedJdbcTemplate = new NamedJdbcTemplate(jdbcTemplate);
     private final MemberRepository memberRepository = new MemberRepository(namedJdbcTemplate);
 
     @BeforeEach

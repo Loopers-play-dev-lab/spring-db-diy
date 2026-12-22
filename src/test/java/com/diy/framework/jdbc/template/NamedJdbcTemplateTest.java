@@ -5,7 +5,10 @@ import com.diy.app.Order;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -20,7 +23,8 @@ public class NamedJdbcTemplateTest {
     public void setUp() throws SQLException {
         DataSource dataSource = new DriverManagerDataSource(JDBC_URL_INIT, JDBC_USER_NAME, JDBC_PASSWORD);
         ConnectionPool connectionPool = new ConnectionPool(dataSource, 1, 100);
-        namedJdbcTemplate = new NamedJdbcTemplate(connectionPool);
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(connectionPool);
+        namedJdbcTemplate = new NamedJdbcTemplate(jdbcTemplate);
     }
 
     @Test

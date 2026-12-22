@@ -28,6 +28,6 @@ public class DataSourceConfig {
 
     @Bean
     public NamedJdbcTemplate namedJdbcTemplate(final DataSource dataSource) {
-        return new NamedJdbcTemplate(dataSource);
+        return new NamedJdbcTemplate(jdbcTemplate(dataSource));
     }
 }
