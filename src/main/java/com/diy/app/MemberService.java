@@ -1,36 +1,40 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.datasource.DataSource;
-
-import java.sql.Connection;
+import com.diy.framework.transaction.TransactionManager;
 
 @Component
 public class MemberService {
 
     private final MemberRepository memberRepository;
-    private final DataSource dataSource;
+    private final TransactionManager transactionManager;
 
-    public MemberService(MemberRepository memberRepository, DataSource dataSource) {
+    public MemberService(MemberRepository memberRepository, TransactionManager transactionManager) {
         this.memberRepository = memberRepository;
-        this.dataSource = dataSource;
+        this.transactionManager = transactionManager;
     }
 
-    public void transfer(final String fromId, final String toId, final int money) throws Exception {
-        final Connection connection = dataSource.getConnection();
-        connection.setAutoCommit(false);
 
-        final Member from = memberRepository.findById(fromId)
-                .orElseThrow(() -> new IllegalArgumentException("회원이 없습니다. memberId=" + fromId));
-        final Member to = memberRepository.findById(toId)
-                .orElseThrow(() -> new IllegalArgumentException("회원이 없습니다. memberId=" + toId));
+    public void transfer(final String fromId, final String toId, final int money) {
+        transactionManager.begin();
 
-        memberRepository.update(from.getMoney() - money, fromId);
-        if (to.getMemberId().equals("ex")) {
-            throw new IllegalStateException("이체중 예외 발생");
+        try {
+            final Member from = memberRepository.findById(fromId)
+                    .orElseThrow(() -> new IllegalArgumentException("회원이 없습니다. memberId=" + fromId));
+            final Member to = memberRepository.findById(toId)
+                    .orElseThrow(() -> new IllegalArgumentException("회원이 없습니다. memberId=" + toId));
+
+            memberRepository.update(from.getMoney() - money, fromId);
+            if (to.getMemberId().equals("ex")) {
+                throw new IllegalStateException("이체중 예외 발생");
+            }
+            memberRepository.update(to.getMoney() + money, toId);
+
+        } catch (RuntimeException e) {
+            transactionManager.rollback();
+            throw e;
         }
-        memberRepository.update(to.getMoney() + money, toId);
 
-        connection.commit();
+        transactionManager.commit();
     }
 }
