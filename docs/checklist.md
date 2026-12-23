@@ -2,7 +2,7 @@
 
 - [x] `TransactionManager` 인터페이스 추가
 - [x] `TransactionStatus` 타입 추가
-- [ ] `JdbcConnectionHolder` 추가
+- [x] `JdbcConnectionHolder` 추가
 - [ ] `JdbcTransactionManager` 구현
 - [ ] `JdbcTemplate`이 트랜잭션 커넥션 재사용
 - [ ] `TransactionTemplate`의 반환값 있는 `execute` 구현
