@@ -1,127 +1,41 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.DataSource;
+import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Map;
 
 @Component
 public class MemberRepository {
 
-    private final DataSource dataSource;
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+    private final MemberRowMapper memberRowMapper = new MemberRowMapper();
 
-    public MemberRepository(final DataSource dataSource) {
-        this.dataSource = dataSource;
+    public MemberRepository(final NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    public Member findById(final String memberId) throws SQLException {
+    public Member findById(final String memberId) {
+        final String sql = "SELECT member_id, money FROM member WHERE member_id = :memberId";
 
-        final String sql = "SELECT member_id, money FROM member WHERE member_id = ?";
-
-        Connection con = null;
-        PreparedStatement psm = null;
-        ResultSet rs = null;
-
-        try {
-            con = dataSource.getConnection();
-            psm = con.prepareStatement(sql);
-            psm.setString(1, memberId);
-
-            rs = psm.executeQuery();
-            Member member = new Member();
-
-            if (rs.next()) {
-                member.setMemberId(rs.getString("member_id"));
-                member.setMoney(rs.getInt("money"));
-            }
-            return member;
-
-        } finally {
-            close(con, psm, rs);
-        }
+        return jdbcTemplate.queryForObject(sql, Map.of("memberId", memberId), memberRowMapper);
     }
 
-    public int save(final Member member) throws SQLException {
+    public int save(final Member member) {
+        final String sql = "INSERT INTO member(member_id, money) VALUES (:memberId, :money)";
 
-        final String sql = "INSERT INTO member(member_id, money) VALUES (?, ?)";
-
-        Connection con = null;
-        PreparedStatement psm = null;
-
-        try {
-            con = dataSource.getConnection();
-            psm = con.prepareStatement(sql);
-            psm.setString(1, member.getMemberId());
-            psm.setInt(2, member.getMoney());
-
-            return psm.executeUpdate();
-        } finally {
-            close(con, psm, null);
-        }
+        return jdbcTemplate.update(sql, Map.of("memberId", member.getMemberId(), "money", member.getMoney()));
     }
 
-    public int update(final String memberId, final int money) throws SQLException {
+    public int update(final String memberId, final int money) {
+        final String sql = "UPDATE member SET money = :money WHERE member_id = :memberId";
 
-        final String sql = "UPDATE member SET money = ? WHERE member_id = ?";
-
-        Connection con = null;
-        PreparedStatement psm = null;
-
-        try {
-            con = dataSource.getConnection();
-            psm = con.prepareStatement(sql);
-            psm.setInt(1, money);
-            psm.setString(2, memberId);
-
-            return psm.executeUpdate();
-        } finally {
-            close(con, psm, null);
-        }
+        return jdbcTemplate.update(sql, Map.of("money", money, "memberId", memberId));
     }
 
-    public int delete(final String memberId) throws SQLException {
+    public int delete(final String memberId) {
+        final String sql = "DELETE FROM member WHERE member_id = :memberId";
 
-        final String sql = "DELETE FROM member WHERE member_id = ?";
-
-        Connection con = null;
-        PreparedStatement psm = null;
-
-        try {
-            con = dataSource.getConnection();
-            psm = con.prepareStatement(sql);
-            psm.setString(1, memberId);
-
-            return psm.executeUpdate();
-        } finally {
-            close(con, psm, null);
-        }
-    }
-
-    private void close(final Connection con, final Statement stmt, final ResultSet rs) {
-        if (rs != null) {
-            try {
-                rs.close();
-            } catch (SQLException e) {
-                System.out.println("rs close error => " + e.getMessage());
-            }
-        }
-        if (stmt != null) {
-            try {
-                stmt.close();
-            } catch (SQLException e) {
-                System.out.println("stmt close error => " + e.getMessage());
-            }
-        }
-        if (con != null) {
-            try {
-                con.close();
-            } catch (SQLException e) {
-                System.out.println("con close error => " + e.getMessage());
-            }
-        }
+        return jdbcTemplate.update(sql, Map.of("memberId", memberId));
     }
 }

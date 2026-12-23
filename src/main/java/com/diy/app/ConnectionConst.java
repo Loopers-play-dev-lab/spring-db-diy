@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc;
+package com.diy.app;
 
 public class ConnectionConst {
     public static final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
