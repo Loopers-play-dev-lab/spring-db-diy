@@ -1,7 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.transaction.TransactionManager;
+import com.diy.framework.jdbc.transaction.TransactionTemplate;
 
 import java.sql.SQLException;
 
@@ -9,29 +9,20 @@ import java.sql.SQLException;
 public class MemberService {
 
     private final MemberRepository memberRepository;
-    private final TransactionManager transactionManager;
+    private final TransactionTemplate transactionTemplate;
 
-    public MemberService(MemberRepository memberRepository, TransactionManager transactionManager) {
+    public MemberService(MemberRepository memberRepository, TransactionTemplate transactionTemplate) {
         this.memberRepository = memberRepository;
-        this.transactionManager = transactionManager;
+        this.transactionTemplate = transactionTemplate;
     }
 
-    public void transfer(final String fromId, final String toId, final int money) throws SQLException, IllegalAccessException {
-        transactionManager.begin();
-
-        try {
+    public void transfer(final String fromId, final String toId, final int money) throws SQLException {
+        transactionTemplate.executeWithoutResult(() -> {
             final Member from = memberRepository.findById(fromId);
             final Member to = memberRepository.findById(toId);
             memberRepository.update(fromId, from.getMoney() - money);
-            if (fromId.equals("ex") || toId.equals("ex")) throw new IllegalAccessException("Error ex");
+            if (fromId.equals("ex") || toId.equals("ex")) throw new IllegalStateException("Error ex");
             memberRepository.update(toId, to.getMoney() + money);
-            transactionManager.commit();
-        } catch (Exception e) {
-            transactionManager.rollback();
-            throw e;
-        } finally {
-            transactionManager.close();
-        }
-
+        });
     }
 }
