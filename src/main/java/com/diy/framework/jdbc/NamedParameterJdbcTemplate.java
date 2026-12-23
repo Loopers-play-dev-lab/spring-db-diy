@@ -1,6 +1,5 @@
 package com.diy.framework.jdbc;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,17 +11,17 @@ public class NamedParameterJdbcTemplate {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
-	public int update(final String sql, final Map<String, ?> params) throws SQLException {
+	public int update(final String sql, final Map<String, ?> params) {
 		final ParsedSql parsed = parse(sql);
 		return jdbcTemplate.update(parsed.sql(), toArguments(parsed, params));
 	}
 
-	public <T> T queryForObject(final String sql, final Map<String, ?> params, final RowMapper<T> rowMapper) throws SQLException {
+	public <T> T queryForObject(final String sql, final Map<String, ?> params, final RowMapper<T> rowMapper) {
 		final ParsedSql parsed = parse(sql);
 		return jdbcTemplate.queryForObject(parsed.sql(), rowMapper, toArguments(parsed, params));
 	}
 
-	public <T> List<T> query(final String sql, final Map<String, ?> params, final RowMapper<T> rowMapper) throws SQLException {
+	public <T> List<T> query(final String sql, final Map<String, ?> params, final RowMapper<T> rowMapper) {
 		final ParsedSql parsed = parse(sql);
 		return jdbcTemplate.query(parsed.sql(), rowMapper, toArguments(parsed, params));
 	}

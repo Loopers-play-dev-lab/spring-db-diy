@@ -7,6 +7,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.diy.framework.dao.DataAccessException;
+
 public class JdbcTemplate {
 	private final DataSource dataSource;
 
@@ -14,13 +16,15 @@ public class JdbcTemplate {
 		this.dataSource = dataSource;
 	}
 
-	public int update(final PreparedStatementCreator creator) throws SQLException {
+	public int update(final PreparedStatementCreator creator) {
 		Connection con = null;
 		PreparedStatement statement = null;
 		try{
-			con = dataSource.getConnection();
+			con = DataSourceUtils.getConnection(dataSource);
 			statement = creator.createPreparedStatement(con);
 			return statement.executeUpdate();
+		}catch(SQLException e){
+			throw new DataAccessException("update 실패",e);
 		}finally{
 			if(statement != null){
 				try{
@@ -29,26 +33,24 @@ public class JdbcTemplate {
 					e.printStackTrace();
 				}
 			}
-			if(con != null){
-				try{
-					con.close();
-				}catch(SQLException e){
-					e.printStackTrace();
-				}
+			try{
+				DataSourceUtils.releaseConnection(con, dataSource);
+			}catch(SQLException e){
+				e.printStackTrace();
 			}
 		}
 	}
 
-	public int update(final String sql, final Object... params) throws SQLException {
+	public int update(final String sql, final Object... params) {
 		return update(preparedStatementCreator(sql, params));
 	}
 
-	public <T> List<T> query(final PreparedStatementCreator creator, final RowMapper<T> rowMapper) throws SQLException {
+	public <T> List<T> query(final PreparedStatementCreator creator, final RowMapper<T> rowMapper) {
 		Connection con = null;
 		PreparedStatement statement = null;
 		ResultSet rs = null;
 		try {
-			con = dataSource.getConnection();
+			con = DataSourceUtils.getConnection(dataSource);
 			statement = creator.createPreparedStatement(con);
 			rs = statement.executeQuery();
 			final List<T> result = new ArrayList<>();
@@ -56,6 +58,8 @@ public class JdbcTemplate {
 				result.add(rowMapper.mapRow(rs));
 			}
 			return result;
+		}catch(SQLException e){
+			throw new DataAccessException("query 실패",e);
 		}finally{
 			if(rs != null){
 				try{
@@ -73,21 +77,19 @@ public class JdbcTemplate {
 				}
 			}
 
-			if(con != null){
-				try{
-					con.close();
-				}catch(SQLException e){
-					e.printStackTrace();
-				}
+			try{
+				DataSourceUtils.releaseConnection(con, dataSource);
+			}catch(SQLException e){
+				e.printStackTrace();
 			}
 		}
 	}
 
-	public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
+	public <T> List<T> query(final String sql, final RowMapper<T> rowMapper, final Object... params) {
 		return query(preparedStatementCreator(sql, params), rowMapper);
 	}
 
-	public <T> T queryForObject(final String sql, final RowMapper<T> rowMapper, final Object... params) throws SQLException {
+	public <T> T queryForObject(final String sql, final RowMapper<T> rowMapper, final Object... params) {
 		final List<T> results = query(sql, rowMapper, params);
 		if (results.isEmpty()) {
 			return null;
