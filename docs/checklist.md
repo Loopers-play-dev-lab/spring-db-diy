@@ -3,7 +3,9 @@
 - [x] `TransactionManager` 인터페이스 추가
 - [x] `TransactionStatus` 타입 추가
 - [x] `JdbcConnectionHolder` 추가
-- [ ] `JdbcTransactionManager` 구현
+- [x] `JdbcTransactionManager` 구현
+- [x] 트랜잭션 예외를 `TransactionException`으로 감싸기
+- [x] 롤백 실패 커넥션 폐기 및 풀 재보충
 - [ ] `JdbcTemplate`이 트랜잭션 커넥션 재사용
 - [ ] `TransactionTemplate`의 반환값 있는 `execute` 구현
 - [ ] `TransactionTemplate`의 `executeWithoutResult` 구현
