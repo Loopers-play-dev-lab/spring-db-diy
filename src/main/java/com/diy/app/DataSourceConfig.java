@@ -7,6 +7,7 @@ import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.template.JdbcTemplate;
 import com.diy.framework.jdbc.template.NamedJdbcTemplate;
+import com.diy.framework.jdbc.transaction.JdbcTransactionManager;
 
 import java.sql.SQLException;
 
@@ -29,5 +30,10 @@ public class DataSourceConfig {
     @Bean
     public NamedJdbcTemplate namedJdbcTemplate(final DataSource dataSource) {
         return new NamedJdbcTemplate(jdbcTemplate(dataSource));
+    }
+
+    @Bean
+    public JdbcTransactionManager jdbcTransactionManager(final DataSource dataSource) {
+        return new JdbcTransactionManager(dataSource);
     }
 }

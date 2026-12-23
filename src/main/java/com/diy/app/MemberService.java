@@ -1,27 +1,23 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.template.ConnectionHolder;
+import com.diy.framework.jdbc.transaction.TransactionManager;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 @Component
 public class MemberService {
 
     private final MemberRepository memberRepository;
-    private final DataSource dataSource;
+    private final TransactionManager transactionManager;
 
-    public MemberService(MemberRepository memberRepository, DataSource dataSource) {
+    public MemberService(MemberRepository memberRepository, TransactionManager transactionManager) {
         this.memberRepository = memberRepository;
-        this.dataSource = dataSource;
+        this.transactionManager = transactionManager;
     }
 
     public void transfer(final String fromId, final String toId, final int money) throws SQLException, IllegalAccessException {
-        final Connection connection = dataSource.getConnection();
-        ConnectionHolder.setConnection(connection);
-        connection.setAutoCommit(false);
+        transactionManager.begin();
 
         try {
             final Member from = memberRepository.findById(fromId);
@@ -29,14 +25,12 @@ public class MemberService {
             memberRepository.update(fromId, from.getMoney() - money);
             if (fromId.equals("ex") || toId.equals("ex")) throw new IllegalAccessException("Error ex");
             memberRepository.update(toId, to.getMoney() + money);
-            connection.commit();
+            transactionManager.commit();
         } catch (Exception e) {
-            connection.rollback();
+            transactionManager.rollback();
             throw e;
         } finally {
-            connection.setAutoCommit(true);
-            ConnectionHolder.clearConnection();
-            connection.close();
+            transactionManager.close();
         }
 
     }

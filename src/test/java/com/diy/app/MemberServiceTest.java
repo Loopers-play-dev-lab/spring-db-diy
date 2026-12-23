@@ -5,6 +5,7 @@ import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.template.JdbcTemplate;
 import com.diy.framework.jdbc.template.NamedJdbcTemplate;
+import com.diy.framework.jdbc.transaction.JdbcTransactionManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +23,7 @@ public class MemberServiceTest {
     private final JdbcTemplate jdbcTemplate = new JdbcTemplate(connectionPool);
     private final NamedJdbcTemplate namedJdbcTemplate = new NamedJdbcTemplate(jdbcTemplate);
     private final MemberRepository memberRepository = new MemberRepository(namedJdbcTemplate);
-    MemberService memberService = new MemberService(memberRepository, connectionPool);
+    MemberService memberService = new MemberService(memberRepository, new JdbcTransactionManager(connectionPool));
 
     @BeforeEach
     @DisplayName("테이블 초기화")
