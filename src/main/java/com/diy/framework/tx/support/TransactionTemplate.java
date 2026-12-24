@@ -16,7 +16,7 @@ public class TransactionTemplate {
 
     public <T> T execute(TransactionCallback<T> action) {
         TransactionStatus status = txManager.getTransaction();
-        T result = null;
+        T result;
 
         try {
             result = action.doInTransaction(status);

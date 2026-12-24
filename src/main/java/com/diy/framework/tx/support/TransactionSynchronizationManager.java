@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 현재 스레드에서 진행 중인 트랜잭션의 커넥션을 dataSource 별로 보관
+ * 현재 스레드에서 진행 중인 트랜잭션의 리소스를 key 별로 보관
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TransactionSynchronizationManager {
@@ -23,15 +23,15 @@ public class TransactionSynchronizationManager {
         return map.get(key);
     }
 
-    public static void bindResource(Object key, Object con) {
+    public static void bindResource(Object key, Object value) {
         Map<Object, Object> map = resources.get();
         if (map == null) {
             map = new HashMap<>();
             resources.set(map);
         }
 
-        if (map.putIfAbsent(key, con) != null) {
-            throw new IllegalStateException("이미 현재 스레드에 트랜잭션 커넥션이 바인딩되어 있습니다.");
+        if (map.putIfAbsent(key, value) != null) {
+            throw new IllegalStateException("이미 현재 스레드에 트랜잭션 리소스가 바인딩되어 있습니다.");
         }
     }
     
