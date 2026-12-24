@@ -8,7 +8,7 @@ import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import com.diy.framework.tx.PlatformTransactionManager;
-import com.diy.framework.tx.TransactionTemplate;
+import com.diy.framework.tx.support.TransactionTemplate;
 
 import java.sql.SQLException;
 

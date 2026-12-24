@@ -1,7 +1,7 @@
 package com.diy.framework.jdbc.datasource;
 
 import com.diy.framework.tx.TransactionStatus;
-import com.diy.framework.tx.TransactionSynchronizationManager;
+import com.diy.framework.tx.support.TransactionSynchronizationManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

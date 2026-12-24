@@ -3,7 +3,7 @@ package com.diy.framework.jdbc.datasource;
 import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.tx.PlatformTransactionManager;
 import com.diy.framework.tx.TransactionStatus;
-import com.diy.framework.tx.TransactionSynchronizationManager;
+import com.diy.framework.tx.support.TransactionSynchronizationManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,4 +1,4 @@
-package com.diy.framework.tx;
+package com.diy.framework.tx.support;
 
 import com.diy.framework.jdbc.TestSchema;
 import com.diy.framework.jdbc.core.JdbcTemplate;

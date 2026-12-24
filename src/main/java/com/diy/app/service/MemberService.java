@@ -3,7 +3,7 @@ package com.diy.app.service;
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.tx.TransactionTemplate;
+import com.diy.framework.tx.support.TransactionTemplate;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
