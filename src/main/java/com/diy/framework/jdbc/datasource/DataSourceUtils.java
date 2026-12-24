@@ -17,7 +17,7 @@ public class DataSourceUtils {
      * 트랜잭션 커넥션이 있으면 반환, 없으면 새 커넥션 반환
      */
     public static Connection getConnection(DataSource dataSource) {
-        Connection con = TransactionSynchronizationManager.getResource(dataSource);
+        Connection con = (Connection) TransactionSynchronizationManager.getResource(dataSource);
         if (con != null) {
             return con;
         }

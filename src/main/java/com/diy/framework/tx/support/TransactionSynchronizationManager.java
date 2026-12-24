@@ -1,10 +1,8 @@
 package com.diy.framework.tx.support;
 
-import com.diy.framework.jdbc.datasource.DataSource;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.sql.Connection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,10 +12,10 @@ import java.util.Map;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TransactionSynchronizationManager {
 
-    private static final ThreadLocal<Map<DataSource, Connection>> resources = new ThreadLocal<>();
+    private static final ThreadLocal<Map<Object, Object>> resources = new ThreadLocal<>();
 
-    public static Connection getResource(DataSource key) {
-        Map<DataSource, Connection> map = resources.get();
+    public static Object getResource(Object key) {
+        Map<Object, Object> map = resources.get();
         if (map == null) {
             return null;
         }
@@ -25,8 +23,8 @@ public class TransactionSynchronizationManager {
         return map.get(key);
     }
 
-    public static void bindResource(DataSource key, Connection con) {
-        Map<DataSource, Connection> map = resources.get();
+    public static void bindResource(Object key, Object con) {
+        Map<Object, Object> map = resources.get();
         if (map == null) {
             map = new HashMap<>();
             resources.set(map);
@@ -37,17 +35,17 @@ public class TransactionSynchronizationManager {
         }
     }
     
-    public static Connection unbindResource(DataSource key) {
-        Map<DataSource, Connection> map = resources.get();
+    public static Object unbindResource(Object key) {
+        Map<Object, Object> map = resources.get();
         if (map == null) {
             return null;
         }
 
-        Connection con = map.remove(key);
+        Object value = map.remove(key);
         if (map.isEmpty()) {
             resources.remove(); // 스레드 재사용 시 이전 값이 남아있지 않도록 스레드로컬 자체 제거
         }
 
-        return con;
+        return value;
     }
 }
