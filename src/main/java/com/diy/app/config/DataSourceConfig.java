@@ -6,6 +6,9 @@ import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
+import com.diy.framework.tx.PlatformTransactionManager;
+import com.diy.framework.tx.support.TransactionTemplate;
 
 import java.sql.SQLException;
 
@@ -27,5 +30,15 @@ public class DataSourceConfig {
     @Bean
     public NamedParameterJdbcTemplate namedParameterJdbcTemplate(JdbcTemplate jdbcTemplate) {
         return new NamedParameterJdbcTemplate(jdbcTemplate);
+    }
+
+    @Bean
+    public PlatformTransactionManager transactionManager(DataSource dataSource) {
+        return new DataSourceTransactionManager(dataSource);
+    }
+
+    @Bean
+    public TransactionTemplate transactionTemplate(PlatformTransactionManager transactionManager) {
+        return new TransactionTemplate(transactionManager);
     }
 }

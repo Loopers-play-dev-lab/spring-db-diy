@@ -2,8 +2,8 @@ package com.diy.framework.jdbc.core;
 
 import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceUtils;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-@Slf4j
 @RequiredArgsConstructor
 public class JdbcTemplate {
 
@@ -66,12 +65,13 @@ public class JdbcTemplate {
     }
 
     private <T> T execute(PreparedStatementCreator creator, PreparedStatementCallback<T> action) {
-        try (Connection con = dataSource.getConnection();
-            PreparedStatement pstmt = creator.createPreparedStatement(con)) {
+        Connection con = DataSourceUtils.getConnection(dataSource);
+        try (PreparedStatement pstmt = creator.createPreparedStatement(con)) {
             return action.doInPreparedStatement(pstmt);
         } catch (SQLException e) {
             throw new DataAccessException("SQL 실행 중 오류가 발생했습니다.", e);
+        } finally {
+            DataSourceUtils.releaseConnection(con, dataSource);
         }
     }
-
 }

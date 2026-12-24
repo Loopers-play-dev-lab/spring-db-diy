@@ -1,11 +1,15 @@
 package com.diy.framework.jdbc.datasource;
 
+import com.diy.framework.jdbc.TestSchema;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.NoSuchElementException;
 
 import static com.diy.framework.jdbc.TestDbConst.*;
@@ -19,20 +23,8 @@ class ConnectionTest {
     @BeforeEach
     void setUp() throws SQLException {
         dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
-        Connection con = null;
-        Statement stmt = null;
 
-        try {
-            con = dataSource.getConnection();
-            stmt = con.createStatement();
-            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        } catch (SQLException e) {
-            log.error("db error", e);
-            throw e;
-        } finally {
-            if (stmt != null) stmt.close();
-            if (con != null) con.close();
-        }
+        TestSchema.reset(dataSource);
     }
 
     @Test

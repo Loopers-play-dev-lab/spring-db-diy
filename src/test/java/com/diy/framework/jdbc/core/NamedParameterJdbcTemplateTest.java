@@ -1,14 +1,13 @@
 package com.diy.framework.jdbc.core;
 
+import com.diy.framework.jdbc.TestSchema;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 
@@ -29,10 +28,7 @@ class NamedParameterJdbcTemplateTest {
         DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
         jdbcTemplate = new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource));
 
-        try (Connection con = dataSource.getConnection();
-            Statement stmt = con.createStatement()) {
-            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        }
+        TestSchema.reset(dataSource);
     }
 
     @Test
