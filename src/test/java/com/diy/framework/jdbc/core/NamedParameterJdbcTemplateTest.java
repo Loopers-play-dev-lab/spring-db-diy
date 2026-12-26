@@ -80,6 +80,21 @@ class NamedParameterJdbcTemplateTest {
     }
 
     @Test
+    @DisplayName("queryForObject - 결과가 2건 이상이면 IncorrectResultSizeDataAccessException 이 발생한다")
+    void queryForObjectTooManyResults() throws Exception {
+        insert("memberA", 10_000);
+        insert("memberB", 20_000);
+
+        assertThatThrownBy(() -> template.queryForObject(
+                "select member_id, money from member where money >= :money",
+                Map.of("money", 0), ROW_MAPPER))
+                .isInstanceOfSatisfying(IncorrectResultSizeDataAccessException.class, e -> {
+                    assertThat(e.getExpectedSize()).isEqualTo(1);
+                    assertThat(e.getActualSize()).isEqualTo(2);
+                });
+    }
+
+    @Test
     @DisplayName("query - 여러 건을 조회하고, 같은 이름을 여러 번 써도 바인딩된다")
     void queryWithRepeatedParameter() throws Exception {
         insert("memberA", 10_000);

@@ -37,6 +37,10 @@ public class JdbcTemplate {
         if (list.isEmpty()) {
             return null;
         }
+        
+        if (list.size() > 1) {
+            throw new IncorrectResultSizeDataAccessException(1, list.size());
+        }
 
         return list.getFirst();
     }
