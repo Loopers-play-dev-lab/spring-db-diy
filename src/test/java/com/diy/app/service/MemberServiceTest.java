@@ -8,6 +8,7 @@ import com.diy.framework.jdbc.datasource.BasicConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.trasaction.support.TransactionSynchronizationManager;
+import com.diy.framework.trasaction.support.TransactionTemplate;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,7 +31,7 @@ class MemberServiceTest {
     static void init() throws Exception {
         dataSource = new BasicConnectionPool(new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD));
         repository = new MemberRepository(new JdbcTemplate(dataSource));
-        service = new MemberService(repository, new DataSourceTransactionManager(dataSource));
+        service = new MemberService(repository, new TransactionTemplate(new DataSourceTransactionManager(dataSource)));
     }
 
     @BeforeEach
