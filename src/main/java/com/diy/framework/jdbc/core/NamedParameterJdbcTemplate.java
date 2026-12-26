@@ -1,7 +1,6 @@
 package com.diy.framework.jdbc.core;
 
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.RowMapper;
 
 import java.util.List;
 import java.util.Map;

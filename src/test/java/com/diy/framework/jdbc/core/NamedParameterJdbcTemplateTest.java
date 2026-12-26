@@ -2,7 +2,7 @@ package com.diy.framework.jdbc.core;
 
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
-import com.diy.framework.jdbc.datasource.RowMapper;
+import com.diy.framework.jdbc.core.RowMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

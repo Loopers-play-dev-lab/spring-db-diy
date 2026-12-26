@@ -1,8 +1,6 @@
 package com.diy.framework.jdbc.core;
 
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.PrepareStatementSetter;
-import com.diy.framework.jdbc.datasource.RowMapper;
 
 import javax.annotation.Nonnull;
 import java.sql.Connection;
@@ -20,7 +18,7 @@ public class JdbcTemplate {
         this.dataSource = dataSource;
     }
 
-    private int update(String sql, PrepareStatementSetter pss) {
+    private int update(String sql, PreparedStatementSetter pss) {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -31,10 +29,10 @@ public class JdbcTemplate {
     }
 
     public int update(String sql, Object... args) {
-        return update(sql, createPrepareStatementSetter(args));
+        return update(sql, createPreparedStatementSetter(args));
     }
 
-    public <T> T queryForObject(String sql, RowMapper<T> rm, PrepareStatementSetter pss) {
+    public <T> T queryForObject(String sql, RowMapper<T> rm, PreparedStatementSetter pss) {
         List<T> list = query(sql, rm, pss);
         if (list.isEmpty()) {
             return null;
@@ -47,7 +45,7 @@ public class JdbcTemplate {
         return query(sql, rm, ps -> {});
     }
 
-    private <T> List<T> query(String sql, RowMapper<T> rm, PrepareStatementSetter pss) {
+    private <T> List<T> query(String sql, RowMapper<T> rm, PreparedStatementSetter pss) {
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             pss.setParameter(ps);
@@ -66,15 +64,15 @@ public class JdbcTemplate {
     }
 
     public <T> List<T> query(String sql, RowMapper<T> rm, Object... args) {
-        return query(sql, rm, createPrepareStatementSetter(args));
+        return query(sql, rm, createPreparedStatementSetter(args));
     }
 
     public <T> T queryForObject(String sql, RowMapper<T> rm, Object... args) {
-        return queryForObject(sql, rm, createPrepareStatementSetter(args));
+        return queryForObject(sql, rm, createPreparedStatementSetter(args));
     }
 
     @Nonnull
-    private static PrepareStatementSetter createPrepareStatementSetter(Object[] parameters) {
+    private static PreparedStatementSetter createPreparedStatementSetter(Object[] parameters) {
         return ps -> {
             int parameterIndex = 1;
             for(Object param : parameters) {

@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc.datasource;
+package com.diy.framework.jdbc.core;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
