@@ -2,68 +2,40 @@ package com.diy.app.repository;
 
 import com.diy.app.Member;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.core.JdbcTemplate;
+import com.diy.framework.jdbc.core.RowMapper;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.NoSuchElementException;
+import java.util.List;
 
 @Component
 public class MemberRepository {
 
-    private final DataSource dataSource;
+    private final JdbcTemplate jdbcTemplate;
 
-    public MemberRepository(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public MemberRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(final Member member) throws SQLException {
-        final String sql = "insert into member(member_id, money) values (?, ?)";
-
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, member.getMemberId());
-            ps.setInt(2, member.getMoney());
-            ps.executeUpdate();
-        }
+    public void save(final Member member) {
+        jdbcTemplate.update("insert into member(member_id, money) values (?, ?)", member.getMemberId(), member.getMoney());
     }
 
-    public Member findById(final String memberId) throws SQLException {
-        final String sql = "select member_id, money from member where member_id = ?";
-
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, memberId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return new Member(rs.getString("member_id"), rs.getInt("money"));
-                }
-                throw new NoSuchElementException("member not found: " + memberId);
-            }
-        }
+    public Member findById(final String memberId) {
+        return jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?",
+                rs -> new Member(rs.getString("member_id"), rs.getInt("money")),
+                memberId);
     }
 
-    public int update(final Member member) throws SQLException {
-        final String sql = "update member set money = ? where member_id = ?";
-
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, member.getMoney());
-            ps.setString(2, member.getMemberId());
-            return ps.executeUpdate();
-        }
+    public void update(final Member member) {
+        jdbcTemplate.update("update member set money = ? where member_id = ?", member.getMoney(), member.getMemberId());
     }
 
-    public int delete(final String memberId) throws SQLException {
-        final String sql = "delete from member where member_id = ?";
+    public void delete(final String memberId) {
+        jdbcTemplate.update("delete from member where member_id = ?", memberId);
+    }
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, memberId);
-            return ps.executeUpdate();
-        }
+    public List<Member> findAll() {
+        RowMapper rowMapper = (RowMapper<Member>) rs -> new Member(rs.getString("member_id"), rs.getInt("money"));
+        return jdbcTemplate.query("select * from member", rowMapper);
     }
 }
