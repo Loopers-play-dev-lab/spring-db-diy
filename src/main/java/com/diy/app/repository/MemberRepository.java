@@ -21,7 +21,7 @@ public class MemberRepository {
     }
 
     public Member findById(final String memberId) {
-        return (Member) jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?",
+        return jdbcTemplate.queryForObject("select member_id, money from member where member_id = ?",
                 rs -> new Member(rs.getString("member_id"), rs.getInt("money")),
                 memberId);
     }
