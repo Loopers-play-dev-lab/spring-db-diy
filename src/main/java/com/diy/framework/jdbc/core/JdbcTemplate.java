@@ -28,13 +28,9 @@ public class JdbcTemplate {
                 return ps.executeUpdate();
             }
         } catch (SQLException e) {
-            throw new RuntimeException(e);
-        } finally{
-            try {
-                DataSourceUtils.releaseConnection(connection, dataSource);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+            throw new DataAccessException(e);
+        } finally {
+            release(connection);
         }
     }
 
@@ -62,30 +58,31 @@ public class JdbcTemplate {
     private <T> List<T> query(String sql, RowMapper<T> rm, PreparedStatementSetter pss) {
         Connection connection = null;
         try {
-          connection = DataSourceUtils.getConnection(dataSource);
+            connection = DataSourceUtils.getConnection(dataSource);
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                pss.setParameter(ps);
 
-          try (
-              PreparedStatement ps = connection.prepareStatement(sql)) {
-            pss.setParameter(ps);
+                try (ResultSet rs = ps.executeQuery()) {
+                    List<T> result = new ArrayList<>();
+                    while (rs.next()) {
+                        result.add(rm.mapRow(rs));
+                    }
 
-            try (ResultSet rs = ps.executeQuery()) {
-              List<T> result = new ArrayList<>();
-              while (rs.next()) {
-                result.add(rm.mapRow(rs));
-              }
-
-              return result;
+                    return result;
+                }
             }
-          }
-
         } catch (SQLException e) {
             throw new DataAccessException(e);
         } finally {
-            try {
-                DataSourceUtils.releaseConnection(connection, dataSource);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+            release(connection);
+        }
+    }
+
+    private void release(Connection connection) {
+        try {
+            DataSourceUtils.releaseConnection(connection, dataSource);
+        } catch (SQLException e) {
+            throw new DataAccessException(e);
         }
     }
 
