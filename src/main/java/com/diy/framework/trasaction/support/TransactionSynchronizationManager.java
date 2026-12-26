@@ -12,7 +12,9 @@ public class TransactionSynchronizationManager {
     }
 
     public static void bindResource(final Object key, final Object value) {
-        resources.get().put(key, value);
+        if (resources.get().putIfAbsent(key, value) != null) {
+            throw new IllegalStateException("이미 바인딩된 리소스가 있습니다. key=" + key);
+        }
     }
 
     public static Object unbindResource(final Object key) {
