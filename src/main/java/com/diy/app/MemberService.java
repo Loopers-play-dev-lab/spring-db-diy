@@ -1,22 +1,22 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.data.DataSource;
-import com.diy.framework.data.DataSourceTransactionManager;
-import com.diy.framework.data.TransactionTemplate;
+import com.diy.framework.data.transaction.PlatformTransactionManager;
+import com.diy.framework.data.transaction.TransactionTemplate;
 
 @Component
 public class MemberService {
 
     private final MemberRepository memberRepository;
-    private final DataSource dataSource;
 
     private final TransactionTemplate transactionTemplate;
 
-    public MemberService(final MemberRepository memberRepository, final DataSource dataSource) {
+    public MemberService(
+            final MemberRepository memberRepository,
+            final PlatformTransactionManager manager
+    ) {
         this.memberRepository = memberRepository;
-        this.dataSource = dataSource;
-        this.transactionTemplate = new TransactionTemplate(new DataSourceTransactionManager());
+        this.transactionTemplate = new TransactionTemplate(manager);
     }
 
     public void transfer(
@@ -24,7 +24,7 @@ public class MemberService {
             final String toId,
             final int money
     ) {
-        transactionTemplate.executeWithoutResult(dataSource, () -> {
+        transactionTemplate.executeWithoutResult(status -> {
             final Member from = memberRepository.findById(fromId);
             final Member to = memberRepository.findById(toId);
 

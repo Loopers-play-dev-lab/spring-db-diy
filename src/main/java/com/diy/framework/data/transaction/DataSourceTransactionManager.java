@@ -1,4 +1,7 @@
-package com.diy.framework.data;
+package com.diy.framework.data.transaction;
+
+import com.diy.framework.data.DataSource;
+import com.diy.framework.data.DataSourceUtils;
 
 import java.sql.Connection;
 
@@ -6,45 +9,59 @@ import java.sql.Connection;
  * 트랜잭션 매니저
  * 트랜잭션 시작, 커밋, 롤백 및 자원 정리
  */
-public class DataSourceTransactionManager {
+public class DataSourceTransactionManager implements PlatformTransactionManager {
 
-    public void begin(final DataSource dataSource) {
+    private final DataSource dataSource;
+
+    public DataSourceTransactionManager(DataSource dataSource) {
+        this.dataSource = dataSource;
+    }
+
+    @Override
+    public TransactionStatus getTransaction() {
         try {
             final Connection connection = DataSourceUtils.getConnection(dataSource);
             connection.setAutoCommit(false);
             TransactionSynchronizationManager.bindResource(dataSource, connection);
+            return new TransactionStatus(connection);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    public void commit(final DataSource dataSource) {
+    @Override
+    public void commit(TransactionStatus status) {
+        final Connection connection = (Connection) status.getTransaction();
         try {
-            final Connection connection = TransactionSynchronizationManager.getResource(dataSource);
             if (connection == null) {
                 throw new IllegalStateException("No connection found for DataSource");
             }
             connection.commit();
-            cleanup(dataSource, connection);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        } finally {
+            cleanup(connection);
         }
     }
 
-    public void rollback(final DataSource dataSource) {
+    @Override
+    public void rollback(TransactionStatus status) {
+        final Connection connection = (Connection) status.getTransaction();
         try {
-            final Connection connection = TransactionSynchronizationManager.getResource(dataSource);
             if (connection == null) {
                 throw new IllegalStateException("No connection found for DataSource");
             }
             connection.rollback();
-            cleanup(dataSource, connection);
+            cleanup(connection);
         } catch (Exception e) {
             throw new RuntimeException(e);
+        } finally {
+            cleanup(connection);
         }
     }
 
-    private void cleanup(final DataSource dataSource, final Connection connection) {
+    private void cleanup(final Connection connection) {
+        TransactionSynchronizationManager.unbindResource(dataSource);
         try {
             if (connection != null) {
                 connection.setAutoCommit(true);
@@ -52,8 +69,6 @@ public class DataSourceTransactionManager {
             }
         } catch (Exception e) {
             throw new RuntimeException(e);
-        } finally {
-            TransactionSynchronizationManager.unbindResource(dataSource);
         }
     }
 }

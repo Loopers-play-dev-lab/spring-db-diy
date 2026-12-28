@@ -1,5 +1,7 @@
 package com.diy.framework.data;
 
+import com.diy.framework.data.transaction.TransactionSynchronizationManager;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 

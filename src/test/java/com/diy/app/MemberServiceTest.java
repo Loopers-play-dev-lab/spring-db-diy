@@ -2,6 +2,8 @@ package com.diy.app;
 
 
 import com.diy.framework.data.DataSource;
+import com.diy.framework.data.transaction.DataSourceTransactionManager;
+import com.diy.framework.data.transaction.PlatformTransactionManager;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +44,9 @@ class MemberServiceTest {
         final DataSource dataSource = dataSourceConfig.connectionPoolDataSource();
 
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = new MemberService(memberRepository, dataSource);
+
+        final PlatformTransactionManager transactionManager = new DataSourceTransactionManager(dataSource);
+        memberService = new MemberService(memberRepository, transactionManager);
     }
 
     @Test
