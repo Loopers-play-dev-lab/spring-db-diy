@@ -1,0 +1,61 @@
+package com.diy.app;
+
+import com.diy.framework.jdbc.core.JdbcTemplate;
+import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class MemberServiceTest {
+
+    private static final String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+    private static final String username = "sa";
+    private static final String password = "";
+
+    private final DriverManagerDataSource dataSource = new DriverManagerDataSource(url, username, password);
+    private final MemberRepository memberRepository =
+            new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
+    private final MemberService cut = new MemberService(dataSource, memberRepository);
+
+    @BeforeEach
+    void setUp() throws SQLException {
+        try (final Connection connection = DriverManager.getConnection(url, username, password);
+             final Statement stmt = connection.createStatement()) {
+            stmt.execute("DROP TABLE IF EXISTS member");
+            stmt.execute("CREATE TABLE member (member_id varchar(100) PRIMARY KEY, money int)");
+        }
+    }
+
+    @DisplayName("transfer")
+    @Test
+    void transfer() throws Exception {
+        memberRepository.save(new Member("memberA", 10000));
+        memberRepository.save(new Member("memberB", 10000));
+
+        cut.transfer("memberA", "memberB", 2000);
+
+        assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(8000);
+        assertThat(memberRepository.findById("memberB").getMoney()).isEqualTo(12000);
+    }
+
+    @DisplayName("transfer - 이체 중 예외가 발생하면 두 회원의 잔액이 모두 이체 전과 같다")
+    @Test
+    void transferRollback() throws Exception {
+        memberRepository.save(new Member("memberA", 10000));
+        memberRepository.save(new Member("ex", 10000));
+
+        assertThatThrownBy(() -> cut.transfer("memberA", "ex", 2000))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(10000);
+        assertThat(memberRepository.findById("ex").getMoney()).isEqualTo(10000);
+    }
+}

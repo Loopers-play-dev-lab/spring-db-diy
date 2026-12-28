@@ -2,6 +2,7 @@ package com.diy.framework.jdbc.core;
 
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.data.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceUtils;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -49,9 +50,22 @@ public class JdbcTemplate {
     }
 
     private <T> T execute(final PreparedStatementCreator psc, final PreparedStatementCallback<T> action) {
-        try (final Connection connection = dataSource.getConnection();
-             final PreparedStatement statement = psc.createPreparedStatement(connection)) {
-            return action.doInPreparedStatement(statement);
+        Connection connection = null;
+        try {
+            connection = DataSourceUtils.getConnection(dataSource);
+            try (final PreparedStatement statement = psc.createPreparedStatement(connection)) {
+                return action.doInPreparedStatement(statement);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        } finally {
+            release(connection);
+        }
+    }
+
+    private void release(final Connection connection) {
+        try {
+            DataSourceUtils.releaseConnection(connection, dataSource);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
