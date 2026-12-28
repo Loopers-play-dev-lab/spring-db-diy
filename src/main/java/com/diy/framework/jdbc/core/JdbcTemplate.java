@@ -10,6 +10,7 @@ import java.util.List;
 import com.diy.framework.dao.DataAccessException;
 import com.diy.framework.dao.IncorrectResultSizeDataAccessException;
 import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.transaction.support.TransactionSynchronizationManager;
 
 public class JdbcTemplate {
 
@@ -36,11 +37,21 @@ public class JdbcTemplate {
 	}
 
 	private int executeUpdate(final PreparedStatementCreator psc, final Object... args) {
-		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = psc.createPreparedStatement(con)) {
-			setArgs(pstmt, args);
-			final int count = pstmt.executeUpdate();
-			con.commit();
-			return count;
+		final Connection boundConnection = TransactionSynchronizationManager.getConnection();
+		try {
+			final Connection con = boundConnection != null ? boundConnection : dataSource.getConnection();
+			try (PreparedStatement pstmt = psc.createPreparedStatement(con)) {
+				setArgs(pstmt, args);
+				final int count = pstmt.executeUpdate();
+				if (con != boundConnection) {
+					con.commit();
+				}
+				return count;
+			} finally {
+				if (con != boundConnection) {
+					con.close();
+				}
+			}
 		} catch (SQLException e) {
 			throw new DataAccessException(e);
 		}
@@ -48,14 +59,22 @@ public class JdbcTemplate {
 
 	private <T> List<T> executeQuery(final PreparedStatementCreator psc, final RowMapper<T> rowMapper,
 		final Object... args) {
-		try (Connection con = dataSource.getConnection(); PreparedStatement pstmt = psc.createPreparedStatement(con)) {
-			setArgs(pstmt, args);
-			try (ResultSet rs = pstmt.executeQuery()) {
-				final List<T> results = new ArrayList<>();
-				while (rs.next()) {
-					results.add(rowMapper.mapRow(rs));
+		final Connection boundConnection = TransactionSynchronizationManager.getConnection();
+		try {
+			final Connection con = boundConnection != null ? boundConnection : dataSource.getConnection();
+			try (PreparedStatement pstmt = psc.createPreparedStatement(con)) {
+				setArgs(pstmt, args);
+				try (ResultSet rs = pstmt.executeQuery()) {
+					final List<T> results = new ArrayList<>();
+					while (rs.next()) {
+						results.add(rowMapper.mapRow(rs));
+					}
+					return results;
 				}
-				return results;
+			} finally {
+				if (con != boundConnection) {
+					con.close();
+				}
 			}
 		} catch (SQLException e) {
 			throw new DataAccessException(e);
