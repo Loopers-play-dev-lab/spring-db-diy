@@ -71,4 +71,22 @@ public class CglibTest {
                 .hasMessage("실패");
     }
 
+    @Test
+    @DisplayName("인자를 가진 생성자로 프록시 생성")
+    void createWithArgs() {
+        Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(Greeter.class);
+        enhancer.setCallback(NoOp.INSTANCE);
+
+        Greeter proxy = (Greeter) enhancer.create(
+                new Class[]{String.class}, // 어떤 생성자를 쓸지
+                new Object[]{"proxy"} // 그 생성자에 넘길 값
+        );
+
+        String rs = proxy.hello("cglibTest");
+        System.out.println(rs);
+
+        assertThat(rs).isEqualTo("proxy: hello, cglibTest");
+    }
+
 }
