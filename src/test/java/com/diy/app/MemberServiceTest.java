@@ -2,6 +2,7 @@ package com.diy.app;
 
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
+import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class MemberServiceTest {
     private final DriverManagerDataSource dataSource = new DriverManagerDataSource(url, username, password);
     private final MemberRepository memberRepository =
             new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-    private final MemberService cut = new MemberService(dataSource, memberRepository);
+    private final MemberService cut = new MemberService(new DataSourceTransactionManager(dataSource), memberRepository);
 
     @BeforeEach
     void setUp() throws SQLException {
