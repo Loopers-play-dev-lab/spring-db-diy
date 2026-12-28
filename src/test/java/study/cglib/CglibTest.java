@@ -6,6 +6,8 @@ import net.sf.cglib.proxy.NoOp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -88,5 +90,55 @@ public class CglibTest {
 
         assertThat(rs).isEqualTo("proxy: hello, cglibTest");
     }
+
+    @Test
+    @DisplayName("invokeSuper와 invoke의 가로채기 횟수 비교")
+    void invokeSuperVsInvoke() {
+        Greeter target = new Greeter();
+
+        // 방식 A - 프록시 객체
+        AtomicInteger countA = new AtomicInteger();
+        Enhancer enhancerA = new Enhancer();
+        enhancerA.setSuperclass(Greeter.class);
+        enhancerA.setCallback((MethodInterceptor) (obj, method, args, methodProxy) -> {
+            countA.incrementAndGet();
+            System.out.println("A = " + method.getName());
+            return methodProxy.invokeSuper(obj, args);
+        });
+        Greeter proxyA = (Greeter) enhancerA.create();
+
+        // 방식 B - target 객체
+        AtomicInteger countB = new AtomicInteger();
+        Enhancer enhancerB = new Enhancer();
+        enhancerB.setSuperclass(Greeter.class);
+        enhancerB.setCallback((MethodInterceptor) (obj, method, args, methodProxy) -> {
+            countB.incrementAndGet();
+            System.out.println("B = " + method.getName());
+            return methodProxy.invoke(target, args);
+        });
+        Greeter proxyB = (Greeter) enhancerB.create();
+
+        proxyA.helloTwice("cglibTest");
+        proxyB.helloTwice("cglibTest");
+
+        System.out.println("A = " + countA.get() + ", B = " + countB.get());
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }
