@@ -3,9 +3,11 @@ package study.cglib;
 import net.sf.cglib.proxy.Enhancer;
 import net.sf.cglib.proxy.MethodInterceptor;
 import net.sf.cglib.proxy.NoOp;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class CglibTest {
 
@@ -39,7 +41,34 @@ public class CglibTest {
         });
         Greeter proxy = (Greeter) enhancer.create();
         String rs = proxy.hello("cglibTest");
-        Assertions.assertThat(rs).isEqualTo("anonymous: hello, cglibTest");
+        assertThat(rs).isEqualTo("anonymous: hello, cglibTest");
+    }
+    
+    @Test
+    @DisplayName("정상 종료면 commit, 예외면 rollback 출력")
+    void commitOrRollback() {
+        Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(Greeter.class);
+        enhancer.setCallback((MethodInterceptor) (obj, method, args, methodProxy) -> {
+            Object rs;
+            try {
+                rs = methodProxy.invokeSuper(obj, args); // 원본 메서드 호출
+            } catch (Throwable t) {
+                System.out.println("[rollback] = " + method.getName());
+                throw t; // 예외 다시 던짐
+            }
+            System.out.println("[commit] = " + method.getName());
+            return rs;
+        });
+        Greeter proxy = (Greeter) enhancer.create();
+
+        // commit
+        assertThat(proxy.hello("cglibTest")).isEqualTo("anonymous: hello, cglibTest");
+
+        // rollback
+        assertThatThrownBy(proxy::fail)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("실패");
     }
 
 }
