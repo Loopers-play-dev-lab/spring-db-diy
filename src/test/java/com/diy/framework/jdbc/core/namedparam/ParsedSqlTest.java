@@ -1,4 +1,4 @@
-package com.diy.framework.jdbc.namedparam;
+package com.diy.framework.jdbc.core.namedparam;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

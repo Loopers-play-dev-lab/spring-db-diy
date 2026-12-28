@@ -4,12 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import com.diy.framework.jdbc.DataAccessException;
-import com.diy.framework.jdbc.DataSource;
-import com.diy.framework.jdbc.DataSourceProperties;
-import com.diy.framework.jdbc.DriverManagerDataSource;
-import com.diy.framework.jdbc.JdbcTemplate;
-import com.diy.framework.jdbc.namedparam.NamedParameterJdbcTemplate;
+import com.diy.framework.dao.DataAccessException;
+import com.diy.framework.jdbc.core.JdbcTemplate;
+import com.diy.framework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import com.diy.framework.jdbc.datasource.DataSource;
+import com.diy.framework.jdbc.datasource.DataSourceProperties;
+import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
 import com.diy.framework.jdbc.pool.PooledDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
