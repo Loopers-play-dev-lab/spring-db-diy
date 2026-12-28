@@ -37,10 +37,14 @@ dependencies {
     // Logging
     implementation("org.slf4j:slf4j-api:2.0.17")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.17")
+
+    // CGLIB
+    implementation("cglib:cglib:3.3.0")
 }
 
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")
 }
 
 tasks.register<JavaExec>("run") {
