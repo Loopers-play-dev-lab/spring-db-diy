@@ -1,7 +1,6 @@
 package com.diy.framework.jdbc.core;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +8,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-@Slf4j
 @RequiredArgsConstructor
 public class NamedParameterJdbcTemplate {
 

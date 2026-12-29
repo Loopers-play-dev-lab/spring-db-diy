@@ -5,16 +5,13 @@ import com.diy.framework.context.annotation.Component;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.core.RowMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 
 
-@Slf4j
 @RequiredArgsConstructor
 @Component
 public class MemberRepository {
-
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
     private final RowMapper<Member> memberRowMapper = ((rs, rowNum) ->

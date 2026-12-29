@@ -1,25 +1,22 @@
 package com.diy.app.repository;
 
 import com.diy.app.domain.Member;
+import com.diy.framework.jdbc.TestSchema;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DriverManagerDataSource;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.NoSuchElementException;
 
-import static com.diy.app.config.ConnectionConst.*;
+import static com.diy.framework.jdbc.TestDbConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@Slf4j
 class MemberRepositoryTest {
 
     private MemberRepository repository;
@@ -29,25 +26,12 @@ class MemberRepositoryTest {
         DataSource dataSource = new DriverManagerDataSource(H2_URL, H2_USERNAME, H2_PASSWORD);
         repository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
 
-        Connection con = null;
-        Statement stmt = null;
-
-        try {
-            con = dataSource.getConnection();
-            stmt = con.createStatement();
-            stmt.execute("RUNSCRIPT FROM 'classpath:schema.sql'");
-        } catch (SQLException e) {
-            log.error("db error", e);
-            throw e;
-        } finally {
-            if (stmt != null) stmt.close();
-            if (con != null) con.close();
-        }
+        TestSchema.reset(dataSource);
     }
 
     @Test
     @DisplayName("member 저장, 조회, 수정, 삭제")
-    void crud() throws SQLException {
+    void crud() {
         Member member = new Member("memberA", 10000);
 
         // save
