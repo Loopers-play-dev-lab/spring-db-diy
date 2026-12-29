@@ -3,6 +3,9 @@ package com.diy.app;
 import com.diy.framework.jdbc.core.JdbcTemplate;
 import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
+import com.diy.framework.transaction.PlatformTransactionManager;
+import com.diy.framework.transaction.interceptor.TransactionInterceptor;
+import net.sf.cglib.proxy.Enhancer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +27,8 @@ class MemberServiceTest {
     private final DriverManagerDataSource dataSource = new DriverManagerDataSource(url, username, password);
     private final MemberRepository memberRepository =
             new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-    private final MemberService cut = new MemberService(new DataSourceTransactionManager(dataSource), memberRepository);
+    private final PlatformTransactionManager transactionManager = new DataSourceTransactionManager(dataSource);
+    private final MemberService cut = createProxy(new MemberService(memberRepository));
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -58,5 +62,14 @@ class MemberServiceTest {
 
         assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(10000);
         assertThat(memberRepository.findById("ex").getMoney()).isEqualTo(10000);
+    }
+
+    private MemberService createProxy(final MemberService target) {
+        final Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(MemberService.class);
+        enhancer.setCallback(new TransactionInterceptor(transactionManager, target));
+        return (MemberService) enhancer.create(
+                new Class[]{MemberRepository.class},
+                new Object[]{memberRepository});
     }
 }

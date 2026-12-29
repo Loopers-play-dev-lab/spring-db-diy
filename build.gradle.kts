@@ -23,6 +23,9 @@ dependencies {
     implementation("com.h2database:h2:2.2.224")
     implementation("com.mysql:mysql-connector-j:8.4.0")
 
+    // 프록시
+    implementation("cglib:cglib:3.3.0")
+
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.assertj:assertj-core:3.26.3")
@@ -31,10 +34,12 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")
 }
 
 tasks.register<JavaExec>("run") {
     group = "application"
     mainClass.set("com.diy.app.DiyDbApplication")
     classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")
 }
