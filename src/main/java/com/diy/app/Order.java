@@ -9,6 +9,7 @@ public class Order {
     private Long id;
     private String item;
     private int amount;
+    private String memberId;
 
     public Order() {
     }
@@ -30,6 +31,10 @@ public class Order {
         return amount;
     }
 
+    public String getMemberId() {
+        return memberId;
+    }
+
     public void setId(final Long id) {
         this.id = id;
     }
@@ -40,6 +45,10 @@ public class Order {
 
     public void setAmount(final int amount) {
         this.amount = amount;
+    }
+
+    public void setMemberId(final String memberId) {
+        this.memberId = memberId;
     }
 
     @Override
