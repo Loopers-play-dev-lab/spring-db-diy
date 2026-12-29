@@ -5,6 +5,7 @@ import com.diy.framework.beans.factory.BeanDefinition;
 import com.diy.framework.beans.factory.BeanFactory;
 import com.diy.framework.beans.factory.BeanScanner;
 import com.diy.framework.beans.factory.ConfigurationClassBeanDefinition;
+import com.diy.framework.beans.factory.config.BeanPostProcessor;
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
 
@@ -30,6 +31,7 @@ import java.util.Set;
  *     <li>생성자 파라미터 타입에 맞는 빈을 먼저 만들어 넣어준다(의존관계 주입)</li>
  *     <li>타입이나 이름으로 빈을 꺼내준다</li>
  * </ol>
+ * 빈을 만든 뒤에는 등록된 {@link BeanPostProcessor} 에게 넘겨 후처리(프록시로 바꾸기 등)를 맡긴다.
  * 싱글턴 스코프만 지원하고 순환 참조는 처리하지 않는다.
  */
 public class ApplicationContext implements BeanFactory {
@@ -38,6 +40,7 @@ public class ApplicationContext implements BeanFactory {
     private final List<BeanDefinition> beanDefinitions = new ArrayList<>();
     private final Map<String, Object> beans = new HashMap<>();
     private final Map<Class<?>, Set<String>> beanNamesByType = new LinkedHashMap<>();
+    private final List<BeanPostProcessor> beanPostProcessors = new ArrayList<>();
 
     public ApplicationContext(final String... basePackages) {
         this.basePackages = basePackages;
@@ -47,6 +50,7 @@ public class ApplicationContext implements BeanFactory {
         final BeanScanner scanner = new BeanScanner(basePackages);
         scanner.scanTypesAnnotatedWith(Component.class).forEach(this::registerBeanDefinition);
 
+        registerBeanPostProcessors();
         createBeans();
     }
 
@@ -89,6 +93,19 @@ public class ApplicationContext implements BeanFactory {
                 .forEach(method -> beanDefinitions.add(new ConfigurationClassBeanDefinition(method, beanClass.getSimpleName())));
     }
 
+    /** 후처리기는 다른 빈보다 먼저 만들어 두어야 이후에 만드는 빈에 적용할 수 있다. */
+    private void registerBeanPostProcessors() {
+        beanDefinitions.stream()
+                .filter(beanDefinition -> BeanPostProcessor.class.isAssignableFrom(beanDefinition.getBeanClass()))
+                .toList()
+                .forEach(beanDefinition -> {
+                    final Object processor = isCreated(beanDefinition.getBeanName())
+                            ? getBean(beanDefinition.getBeanName())
+                            : createBean(beanDefinition);
+                    beanPostProcessors.add((BeanPostProcessor) processor);
+                });
+    }
+
     private void createBeans() {
         beanDefinitions.forEach(beanDefinition -> {
             if (isCreated(beanDefinition.getBeanName())) {
@@ -105,7 +122,7 @@ public class ApplicationContext implements BeanFactory {
 
         try {
             final Object[] arguments = resolveArguments(beanDefinition.getArgumentTypes());
-            final Object bean = instantiate(beanDefinition, factoryMethod, arguments);
+            final Object bean = postProcess(instantiate(beanDefinition, factoryMethod, arguments), beanDefinition.getBeanName());
 
             registerBean(beanDefinition.getBeanName(), bean);
 
@@ -121,6 +138,14 @@ public class ApplicationContext implements BeanFactory {
         }
 
         return ((Method) factoryMethod).invoke(getFactoryBean(beanDefinition), arguments);
+    }
+
+    private Object postProcess(final Object bean, final String beanName) {
+        Object result = bean;
+        for (final BeanPostProcessor beanPostProcessor : beanPostProcessors) {
+            result = beanPostProcessor.postProcessAfterInitialization(result, beanName);
+        }
+        return result;
     }
 
     private Object getFactoryBean(final BeanDefinition beanDefinition) {

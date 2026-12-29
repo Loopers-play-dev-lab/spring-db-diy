@@ -1,6 +1,7 @@
 package com.diy.app;
 
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.transaction.annotation.Transactional;
 
 @Component
 public class MemberService {
@@ -11,6 +12,7 @@ public class MemberService {
         this.memberRepository = memberRepository;
     }
 
+    @Transactional
     public void transfer(final String fromId, final String toId, final int money) {
         final Member from = memberRepository.findById(fromId);
         final Member to = memberRepository.findById(toId);

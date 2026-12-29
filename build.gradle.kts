@@ -25,6 +25,7 @@ dependencies {
 
     // 프록시
     implementation("cglib:cglib:3.3.0")
+    implementation("org.objenesis:objenesis:3.4")
 
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")

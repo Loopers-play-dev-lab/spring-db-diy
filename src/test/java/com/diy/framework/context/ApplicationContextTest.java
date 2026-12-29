@@ -4,11 +4,14 @@ import com.diy.framework.context.fixture.GreetingConfig;
 import com.diy.framework.context.fixture.GreetingFormatter;
 import com.diy.framework.context.fixture.GreetingRepository;
 import com.diy.framework.context.fixture.GreetingService;
+import com.diy.framework.context.fixture.RecordingTransactionManager;
+import com.diy.framework.context.fixture.TransactionalGreetingService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ApplicationContextTest {
 
@@ -16,7 +19,7 @@ class ApplicationContextTest {
 
     @BeforeEach
     void setUp() {
-        applicationContext = new ApplicationContext("com.diy.framework.context.fixture");
+        applicationContext = new ApplicationContext("com.diy.framework.context.fixture", "com.diy.framework.transaction.interceptor");
         applicationContext.initialize();
     }
 
@@ -55,5 +58,37 @@ class ApplicationContextTest {
     void 이름으로도_꺼낼_수_있다() {
         assertThat(applicationContext.getBean("GreetingConfig")).isInstanceOf(GreetingConfig.class);
         assertThat(applicationContext.getBean("greetingFormatter")).isInstanceOf(GreetingFormatter.class);
+    }
+
+    @Test
+    @DisplayName("@Transactional 이 붙은 빈은 프록시로 등록한다")
+    void Transactional_이_붙은_빈은_프록시로_등록한다() {
+        final TransactionalGreetingService service = applicationContext.getBean(TransactionalGreetingService.class);
+
+        assertThat(service.getClass()).isNotEqualTo(TransactionalGreetingService.class);
+        assertThat(service.getClass().getSuperclass()).isEqualTo(TransactionalGreetingService.class);
+    }
+
+    @Test
+    @DisplayName("@Transactional 메서드는 트랜잭션 안에서 실행된다")
+    void Transactional_메서드는_트랜잭션_안에서_실행된다() {
+        final TransactionalGreetingService service = applicationContext.getBean(TransactionalGreetingService.class);
+        final RecordingTransactionManager transactionManager = applicationContext.getBean(RecordingTransactionManager.class);
+
+        assertThat(service.greet()).isEqualTo("hello");
+        assertThatThrownBy(service::fail).isInstanceOf(IllegalStateException.class);
+
+        assertThat(transactionManager.getEvents()).containsExactly("begin", "commit", "begin", "rollback");
+    }
+
+    @Test
+    @DisplayName("@Transactional 이 없는 메서드는 트랜잭션 없이 원본을 호출한다")
+    void Transactional_이_없는_메서드는_트랜잭션_없이_원본을_호출한다() {
+        final TransactionalGreetingService service = applicationContext.getBean(TransactionalGreetingService.class);
+        final RecordingTransactionManager transactionManager = applicationContext.getBean(RecordingTransactionManager.class);
+
+        assertThat(service.greetWithoutTransaction()).isEqualTo("hello");
+
+        assertThat(transactionManager.getEvents()).isEmpty();
     }
 }
