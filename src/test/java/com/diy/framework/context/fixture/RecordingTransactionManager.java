@@ -3,6 +3,7 @@ package com.diy.framework.context.fixture;
 import com.diy.framework.context.annotation.Component;
 import com.diy.framework.transaction.PlatformTransactionManager;
 import com.diy.framework.transaction.TransactionStatus;
+import com.diy.framework.transaction.annotation.Propagation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +14,9 @@ public class RecordingTransactionManager implements PlatformTransactionManager {
     private final List<String> events = new ArrayList<>();
 
     @Override
-    public TransactionStatus getTransaction() {
+    public TransactionStatus getTransaction(final Propagation propagation) {
         events.add("begin");
-        return new TransactionStatus(null);
+        return new TransactionStatus(null, true);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.diy.framework.transaction.annotation;
 
 public enum Propagation {
-    REQUIRED
+    REQUIRED,
+    REQUIRES_NEW
 }

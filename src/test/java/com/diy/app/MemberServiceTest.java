@@ -28,7 +28,10 @@ class MemberServiceTest {
     private final MemberRepository memberRepository =
             new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
     private final PlatformTransactionManager transactionManager = new DataSourceTransactionManager(dataSource);
-    private final MemberService cut = createProxy(new MemberService(memberRepository));
+    private final PointService pointService = createProxy(PointService.class, new PointService(memberRepository),
+            new Class[]{MemberRepository.class}, new Object[]{memberRepository});
+    private final MemberService cut = createProxy(MemberService.class, new MemberService(memberRepository, pointService),
+            new Class[]{MemberRepository.class, PointService.class}, new Object[]{memberRepository, pointService});
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -64,12 +67,37 @@ class MemberServiceTest {
         assertThat(memberRepository.findById("ex").getMoney()).isEqualTo(10000);
     }
 
-    private MemberService createProxy(final MemberService target) {
+    @DisplayName("join - 가입하면 축하 포인트 100점이 지급된다")
+    @Test
+    void join() {
+        cut.join("memberA");
+
+        assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(100);
+    }
+
+    @DisplayName("join - 추천인을 입력하면 추천인에게도 포인트 100점이 지급된다")
+    @Test
+    void joinWithRecommender() {
+        memberRepository.save(new Member("recommender", 1000));
+
+        cut.join("memberA", "recommender");
+
+        assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(100);
+        assertThat(memberRepository.findById("recommender").getMoney()).isEqualTo(1100);
+    }
+
+    @DisplayName("join - 추천인 포인트 지급이 실패해도 가입은 성공한다")
+    @Test
+    void joinWithUnknownRecommender() {
+        cut.join("memberA", "unknown");
+
+        assertThat(memberRepository.findById("memberA").getMoney()).isEqualTo(100);
+    }
+
+    private <T> T createProxy(final Class<T> type, final T target, final Class<?>[] argumentTypes, final Object[] arguments) {
         final Enhancer enhancer = new Enhancer();
-        enhancer.setSuperclass(MemberService.class);
+        enhancer.setSuperclass(type);
         enhancer.setCallback(new TransactionInterceptor(transactionManager, target));
-        return (MemberService) enhancer.create(
-                new Class[]{MemberRepository.class},
-                new Object[]{memberRepository});
+        return type.cast(enhancer.create(argumentTypes, arguments));
     }
 }

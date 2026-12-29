@@ -9,15 +9,19 @@ import java.sql.SQLException;
 public abstract class DataSourceUtils {
 
     public static Connection getConnection(final DataSource dataSource) throws SQLException {
-        final Connection connection = (Connection) TransactionSynchronizationManager.getResource(dataSource);
-        if (connection != null) {
-            return connection;
+        final ConnectionHolder holder = (ConnectionHolder) TransactionSynchronizationManager.getResource(dataSource);
+        if (holder != null) {
+            return holder.getConnection();
         }
         return dataSource.getConnection();
     }
 
     public static void releaseConnection(final Connection connection, final DataSource dataSource) throws SQLException {
-        if (connection == null || TransactionSynchronizationManager.getResource(dataSource) == connection) {
+        if (connection == null) {
+            return;
+        }
+        final ConnectionHolder holder = (ConnectionHolder) TransactionSynchronizationManager.getResource(dataSource);
+        if (holder != null && holder.getConnection() == connection) {
             return;
         }
         connection.close();

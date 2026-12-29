@@ -2,6 +2,8 @@ package com.diy.framework.transaction.interceptor;
 
 import com.diy.framework.transaction.PlatformTransactionManager;
 import com.diy.framework.transaction.TransactionStatus;
+import com.diy.framework.transaction.annotation.Propagation;
+import com.diy.framework.transaction.annotation.Transactional;
 import net.sf.cglib.proxy.MethodInterceptor;
 import net.sf.cglib.proxy.MethodProxy;
 
@@ -19,7 +21,7 @@ public class TransactionInterceptor implements MethodInterceptor {
 
     @Override
     public Object intercept(final Object obj, final Method method, final Object[] args, final MethodProxy methodProxy) throws Throwable {
-        final TransactionStatus status = transactionManager.getTransaction();
+        final TransactionStatus status = transactionManager.getTransaction(resolvePropagation(method));
         final Object result;
         try {
             result = methodProxy.invoke(target, args);
@@ -29,5 +31,13 @@ public class TransactionInterceptor implements MethodInterceptor {
         }
         transactionManager.commit(status);
         return result;
+    }
+
+    private Propagation resolvePropagation(final Method method) {
+        Transactional transactional = method.getAnnotation(Transactional.class);
+        if (transactional == null) {
+            transactional = method.getDeclaringClass().getAnnotation(Transactional.class);
+        }
+        return transactional == null ? Propagation.REQUIRED : transactional.propagation();
     }
 }
