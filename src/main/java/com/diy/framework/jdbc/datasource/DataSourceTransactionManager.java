@@ -52,6 +52,17 @@ public class DataSourceTransactionManager implements PlatformTransactionManager 
         }
     }
 
+    /*
+    @Transactional fun foo() { bar(); call(); }
+    @Transactional(REQUIRES_NEW) fun bar() { }
+    @Transactional(REQUIRED) fun call() { }
+
+    1. foo() -> connection bind
+    2. bar() -> REQUIRES_NEW -> new Connection bind, foo Connection unbind
+    3. bar() commit/rollback -> bar Connection unbind, foo Connection bind
+    4. call() -> REQUIRED -> foo Connection 을 사용
+    */
+
     @Override
     public void commit(final TransactionStatus status) {
         if (!status.isNewTransaction()) {
