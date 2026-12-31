@@ -9,6 +9,8 @@ import com.diy.framework.jdbc.DataSource;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
 import com.diy.framework.jdbc.NamedParameterJdbcTemplate;
+import com.diy.framework.transaction.DataSourceTransactionManager;
+import com.diy.framework.transaction.PlatformTransactionManager;
 
 @Component
 public class DataSourceConfig {
@@ -33,5 +35,12 @@ public class DataSourceConfig {
 		final JdbcTemplate jdbcTemplate
 	)throws  SQLException {
 		return new NamedParameterJdbcTemplate(jdbcTemplate);
+	}
+
+	@Bean
+	public PlatformTransactionManager transactionManager(
+		final DataSource dataSource
+	){
+		return new DataSourceTransactionManager(dataSource);
 	}
 }

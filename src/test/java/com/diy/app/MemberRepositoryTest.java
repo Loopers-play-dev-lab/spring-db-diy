@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.diy.framework.dao.DataAccessException;
 import com.diy.framework.jdbc.ConnectionPool;
 import com.diy.framework.jdbc.DriverManagerDataSource;
 import com.diy.framework.jdbc.JdbcTemplate;
@@ -57,7 +58,7 @@ class MemberRepositoryTest {
 
 	@Test
 	@DisplayName("save-find test")
-	void save() throws SQLException {
+	void save() {
 		memberRepository.save(new Member("memberA",10000));
 		Member foundMember = memberRepository.findById("memberA");
 		assertThat(foundMember).isNotNull();
@@ -70,7 +71,7 @@ class MemberRepositoryTest {
 
 	@Test
 	@DisplayName("update test")
-	void update() throws SQLException {
+	void update() {
 		memberRepository.save(new Member("memberA",10000));
 		memberRepository.update("memberA",20000);
 		Member foundMember = memberRepository.findById("memberA");
@@ -81,7 +82,7 @@ class MemberRepositoryTest {
 
 	@Test
 	@DisplayName("delete test")
-	void delete() throws SQLException {
+	void delete() {
 		memberRepository.save(new Member("memberA",10000));
 		memberRepository.delete("memberA");
 		Member foundMember = memberRepository.findById("memberA");
@@ -90,7 +91,7 @@ class MemberRepositoryTest {
 
 	@Test
 	@DisplayName("findById test")
-	void findById() throws SQLException {
+	void findById() {
 		memberRepository.save(new Member("member'A",10000));
 		Member foundMember = memberRepository.findById("member'A");
 		assertThat(foundMember).isNotNull();
@@ -98,9 +99,9 @@ class MemberRepositoryTest {
 	}
 
 	@Test
-	@DisplayName("stateFindById test-> SQLException")
-	void stateFindById() throws SQLException {
+	@DisplayName("stateFindById test")
+	void stateFindById() {
 		memberRepository.save(new Member("member'A",10000));
-		assertThatThrownBy(()->memberRepository.stateFindById("member'A")).isInstanceOf(SQLException.class);
+		assertThatThrownBy(()->memberRepository.stateFindById("member'A")).isInstanceOf(DataAccessException.class).hasCauseInstanceOf(SQLException.class);
 	}
 }

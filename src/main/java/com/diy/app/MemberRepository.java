@@ -1,6 +1,5 @@
 package com.diy.app;
 
-import java.sql.SQLException;
 import java.util.Map;
 
 import com.diy.framework.context.annotation.Component;
@@ -18,28 +17,32 @@ public class MemberRepository {
 		this.jdbcTemplate = jdbcTemplate;
 	}
 
-	public void save(final Member member) throws SQLException{
+	public void save(final Member member) {
 		final String sql = "insert into member(member_id, money) values(:memberId, :money)";
 		jdbcTemplate.update(sql, Map.of("memberId",member.getMemberId(), "money",member.getMoney()));
 	}
 
-	public Member stateFindById(final String memberId) throws SQLException{
+	public Member stateFindById(final String memberId) {
 		final String sql = "select member_id, money from member where member_id = '" + memberId + "'";
 		return jdbcTemplate.queryForObject(sql, Map.of("memberId",memberId), MEMBER_ROW_MAPPER);
 	}
 
-	public Member findById(final String memberId) throws SQLException {
+	public Member findById(final String memberId) {
 		final String sql = "select member_id, money from member where member_id = :memberId";
 
 		return jdbcTemplate.queryForObject(sql,Map.of("memberId",memberId), MEMBER_ROW_MAPPER);
 	}
 
-	public void update( final String memberId, final int money) throws SQLException {
+	public void update( final String memberId, final int money) {
 		final String sql = "update member set money = :money where member_id = :memberId";
 		jdbcTemplate.update(sql, Map.of("money",money,"memberId",memberId));
 	}
 
-	public void delete( final String memberId) throws SQLException {
+	public void update(final Member member) {
+		this.update(member.getMemberId(), member.getMoney());
+	}
+
+	public void delete( final String memberId) {
 		final String sql = "delete from member where member_id = :memberId";
 		jdbcTemplate.update(sql, Map.of("memberId", memberId));
 	}
