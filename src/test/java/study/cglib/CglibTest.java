@@ -1,5 +1,6 @@
 package study.cglib;
 
+import net.sf.cglib.proxy.Callback;
 import net.sf.cglib.proxy.Enhancer;
 import net.sf.cglib.proxy.MethodInterceptor;
 import net.sf.cglib.proxy.NoOp;
@@ -145,22 +146,27 @@ public class CglibTest {
 
         assertThatThrownBy(enhancer2::create)
                 .isInstanceOf(IllegalArgumentException.class);
-
     }
 
+    @Test
+    @DisplayName("@Logging이 붙은 메서드만 가로채기")
+    void filterByAnnotation() {
+        MethodInterceptor logging = (obj, method, args, methodProxy) -> {
+            System.out.println("[log] = " + method.getName());
+            return methodProxy.invokeSuper(obj, args);
+        };
 
+        Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(Greeter.class);
+        enhancer.setCallbacks(new Callback[]{logging, NoOp.INSTANCE});
+        enhancer.setCallbackFilter(method -> method.isAnnotationPresent(Logging.class) ? 0 : 1);
+        Greeter proxy = (Greeter) enhancer.create();
 
+        System.out.println("hello()");
+        proxy.hello("cglibTest");
 
-
-
-
-
-
-
-
-
-
-
-
+        System.out.println("helloTwice()");
+        proxy.helloTwice("cglibTest");
+    }
 
 }
