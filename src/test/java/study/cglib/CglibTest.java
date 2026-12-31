@@ -124,7 +124,29 @@ public class CglibTest {
         System.out.println("A = " + countA.get() + ", B = " + countB.get());
     }
 
+    @Test
+    @DisplayName("final 메서드와 final 클래스는 프록시가 가로챌 수 없다")
+    void finalLimit() {
+        AtomicInteger count = new AtomicInteger();
+        Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(Greeter.class);
+        enhancer.setCallback((MethodInterceptor) (obj, method, args, methodProxy) -> {
+            count.incrementAndGet();
+            return methodProxy.invokeSuper(obj, args);
+        });
+        Greeter proxy = (Greeter) enhancer.create();
 
+        proxy.bye();
+        assertThat(count.get()).isEqualTo(0);
+
+        Enhancer enhancer2 = new Enhancer();
+        enhancer2.setSuperclass(FinalGreeter.class);
+        enhancer2.setCallback(NoOp.INSTANCE);
+
+        assertThatThrownBy(enhancer2::create)
+                .isInstanceOf(IllegalArgumentException.class);
+
+    }
 
 
 
