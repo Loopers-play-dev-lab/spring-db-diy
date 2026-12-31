@@ -3,21 +3,15 @@ package com.diy.app.service;
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.annotation.Component;
-import com.diy.framework.tx.support.TransactionTemplate;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Component
 public class MemberService {
 
-    private final TransactionTemplate txTemplate;
     private final MemberRepository memberRepository;
 
     public void transfer(String fromId, String toId, int money) {
-        txTemplate.executeWithoutResult(status -> bizLogic(fromId, toId, money));
-    }
-
-    private void bizLogic(String fromId, String toId, int money) {
         final Member fromMember = memberRepository.findByMemberId(fromId);
         final Member toMember = memberRepository.findByMemberId(toId);
 

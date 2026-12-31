@@ -8,8 +8,9 @@ import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
 import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
 import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
+import com.diy.framework.tx.interceptor.TransactionInterceptor;
 import com.diy.framework.tx.support.TransactionSynchronizationManager;
-import com.diy.framework.tx.support.TransactionTemplate;
+import net.sf.cglib.proxy.Enhancer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class MemberServiceTest {
     void setUp() throws SQLException {
         dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
         memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = new MemberService(new TransactionTemplate(new DataSourceTransactionManager(dataSource)), memberRepository);
+        memberService = createProxy(new MemberService(memberRepository));
 
         TestSchema.reset(dataSource);
     }
@@ -62,5 +63,16 @@ class MemberServiceTest {
         assertThat(memberRepository.findByMemberId("ex").getMoney()).isEqualTo(10000);
 
         assertThat(TransactionSynchronizationManager.getResource(dataSource)).isNull();
+    }
+
+    private MemberService createProxy(MemberService target) {
+        Enhancer enhancer = new Enhancer();
+        enhancer.setSuperclass(MemberService.class);
+        enhancer.setCallback(new TransactionInterceptor(target, new DataSourceTransactionManager(dataSource)));
+
+        return (MemberService) enhancer.create(
+                new Class[]{MemberRepository.class},
+                new Object[]{memberRepository}
+        );
     }
 }
