@@ -1,9 +1,5 @@
 package com.diy.framework.jdbc.template;
 
-import com.diy.framework.jdbc.datasource.DataSource;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,68 +9,46 @@ import java.util.stream.Collectors;
 
 public class NamedJdbcTemplate implements NamedJdbcOperator {
 
-    private final DataSource dataSource;
+    private final JdbcTemplate jdbcTemplate;
+    private final Pattern pattern = Pattern.compile(":([a-zA-Z_]\\w*)");
 
-    public NamedJdbcTemplate(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public NamedJdbcTemplate(JdbcTemplate JdbcTemplate) {
+        this.jdbcTemplate = JdbcTemplate;
     }
 
     @Override
     public void execute(String sql) throws SQLException {
-        try (var connection = dataSource.getConnection();
-             var statement = connection.prepareStatement(sql)) {
-            statement.execute();
-        }
+        jdbcTemplate.execute(sql);
     }
 
     @Override
     public int update(String sql, Map<String, ?> paramMap) throws SQLException {
-        try (var connection = dataSource.getConnection();
-             var statement = bindParam(connection, sql, paramMap)) {
-            return statement.executeUpdate();
-        }
+        return jdbcTemplate.update(bindSql(sql), bindObject(sql, paramMap));
     }
 
     @Override
     public <T> T queryForObject(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) throws SQLException {
-        try (var connection = dataSource.getConnection();
-             var statement = bindParam(connection, sql, paramMap);
-        ) {
-            try (var resultSet = statement.executeQuery()) {
-                if (!resultSet.next()) return null;
-                return rowMapper.apply(resultSet);
-            }
-        }
+        return jdbcTemplate.queryForObject(bindSql(sql), rowMapper, bindObject(sql, paramMap));
     }
 
     @Override
     public <T> List<T> query(String sql, Map<String, ?> paramMap, RowMapper<T> rowMapper) throws SQLException {
-        try (var connection = dataSource.getConnection();
-             var statement = bindParam(connection, sql, paramMap);
-        ) {
-            try (var resultSet = statement.executeQuery()) {
-                var list = new ArrayList<T>();
-                while (resultSet.next()) {
-                    list.add(rowMapper.apply(resultSet));
-                }
-                return list;
-            }
-        }
+        return jdbcTemplate.query(bindSql(sql), rowMapper, bindObject(sql, paramMap));
     }
 
-    private PreparedStatement bindParam(Connection connection, String sql, Map<String, ?> paramMap) throws SQLException {
-        var pattern = Pattern.compile(":([a-zA-Z_]\\w*)");
+    private String bindSql(String sql) {
+        return pattern.matcher(sql).replaceAll("?");
+    }
 
+    private Object[] bindObject(String sql, Map<String, ?> paramMap) throws SQLException {
         ArrayList<String> params = pattern.matcher(sql)
                 .results()
                 .map(match -> match.group(1))
                 .collect(Collectors.toCollection(ArrayList::new));
 
-        String jdbcSql = pattern.matcher(sql).replaceAll("?");
+        Object[] values = new Object[params.size()];
 
-        PreparedStatement statement = connection.prepareStatement(jdbcSql);
-
-        for (int i = 0; i < params.size(); i++ ) {
+        for (int i = 0; i < params.size(); i++) {
             String key = params.get(i);
             Object value = paramMap.get(key);
 
@@ -82,9 +56,9 @@ public class NamedJdbcTemplate implements NamedJdbcOperator {
                 throw new SQLException("Bind Parameter " + key + " is null");
             }
 
-            statement.setObject(i + 1, paramMap.get(key));
+            values[i] = value;
         }
 
-        return statement;
+        return values;
     }
 }
