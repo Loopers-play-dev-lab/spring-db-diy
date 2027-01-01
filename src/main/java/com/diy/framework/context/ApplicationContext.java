@@ -7,6 +7,8 @@ import com.diy.framework.beans.factory.BeanScanner;
 import com.diy.framework.beans.factory.ConfigurationClassBeanDefinition;
 import com.diy.framework.context.annotation.Bean;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.tx.PlatformTransactionManager;
+import com.diy.framework.tx.interceptor.TransactionProxyFactory;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
@@ -105,7 +107,8 @@ public class ApplicationContext implements BeanFactory {
 
         try {
             final Object[] arguments = resolveArguments(beanDefinition.getArgumentTypes());
-            final Object bean = instantiate(beanDefinition, factoryMethod, arguments);
+            final Object target = instantiate(beanDefinition, factoryMethod, arguments);
+            final Object bean = wrapIfTransactional(beanDefinition, target, arguments);
 
             registerBean(beanDefinition.getBeanName(), bean);
 
@@ -121,6 +124,19 @@ public class ApplicationContext implements BeanFactory {
         }
 
         return ((Method) factoryMethod).invoke(getFactoryBean(beanDefinition), arguments);
+    }
+
+    private Object wrapIfTransactional(final BeanDefinition beanDefinition, final Object target, final Object[] arguments) {
+        final boolean createdByConstructor = beanDefinition.getFactoryBeanName() == null;
+
+        if (!createdByConstructor || !TransactionProxyFactory.isTransactional(target.getClass())) {
+            return target; // 원본 반환
+        }
+
+        final PlatformTransactionManager txManager = (PlatformTransactionManager) resolveArguments(List.of(PlatformTransactionManager.class))[0];
+        final Class<?>[] argumentTypes = beanDefinition.getArgumentTypes().toArray(Class<?>[]::new);
+
+        return new TransactionProxyFactory(txManager).createProxy(target, argumentTypes, arguments);
     }
 
     private Object getFactoryBean(final BeanDefinition beanDefinition) {

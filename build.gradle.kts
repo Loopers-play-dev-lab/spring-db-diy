@@ -51,4 +51,5 @@ tasks.register<JavaExec>("run") {
     group = "application"
     mainClass.set("com.diy.app.DiyDbApplication")
     classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs("--add-opens", "java.base/java.lang=ALL-UNNAMED")
 }

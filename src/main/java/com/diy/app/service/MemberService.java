@@ -3,6 +3,7 @@ package com.diy.app.service;
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
 import com.diy.framework.context.annotation.Component;
+import com.diy.framework.tx.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -11,6 +12,7 @@ public class MemberService {
 
     private final MemberRepository memberRepository;
 
+    @Transactional
     public void transfer(String fromId, String toId, int money) {
         final Member fromMember = memberRepository.findByMemberId(fromId);
         final Member toMember = memberRepository.findByMemberId(toId);

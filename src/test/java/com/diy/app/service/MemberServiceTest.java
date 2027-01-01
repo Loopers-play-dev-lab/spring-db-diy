@@ -2,22 +2,16 @@ package com.diy.app.service;
 
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.jdbc.TestSchema;
-import com.diy.framework.jdbc.core.JdbcTemplate;
-import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
-import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
-import com.diy.framework.tx.interceptor.TransactionInterceptor;
 import com.diy.framework.tx.support.TransactionSynchronizationManager;
-import net.sf.cglib.proxy.Enhancer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 
-import static com.diy.framework.jdbc.TestDbConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -29,9 +23,12 @@ class MemberServiceTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
-        memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = createProxy(new MemberService(memberRepository));
+        ApplicationContext context = new ApplicationContext("com.diy.app");
+        context.initialize();
+
+        dataSource = context.getBean(DataSource.class);
+        memberRepository = context.getBean(MemberRepository.class);
+        memberService = context.getBean(MemberService.class);
 
         TestSchema.reset(dataSource);
     }
@@ -65,14 +62,10 @@ class MemberServiceTest {
         assertThat(TransactionSynchronizationManager.getResource(dataSource)).isNull();
     }
 
-    private MemberService createProxy(MemberService target) {
-        Enhancer enhancer = new Enhancer();
-        enhancer.setSuperclass(MemberService.class);
-        enhancer.setCallback(new TransactionInterceptor(target, new DataSourceTransactionManager(dataSource)));
-
-        return (MemberService) enhancer.create(
-                new Class[]{MemberRepository.class},
-                new Object[]{memberRepository}
-        );
+    @Test
+    @DisplayName("@Transactional이 있는 빈은 프록시로 등록된다.")
+    void registeredAsProxy() {
+        assertThat(memberService.getClass()).isNotEqualTo(MemberService.class);
+        assertThat(memberService.getClass().getSuperclass()).isEqualTo(MemberService.class);
     }
 }
