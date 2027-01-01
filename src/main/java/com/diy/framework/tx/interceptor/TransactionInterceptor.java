@@ -2,6 +2,8 @@ package com.diy.framework.tx.interceptor;
 
 import com.diy.framework.tx.PlatformTransactionManager;
 import com.diy.framework.tx.TransactionStatus;
+import com.diy.framework.tx.annotation.Propagation;
+import com.diy.framework.tx.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import net.sf.cglib.proxy.MethodInterceptor;
 import net.sf.cglib.proxy.MethodProxy;
@@ -19,7 +21,7 @@ public class TransactionInterceptor implements MethodInterceptor {
 
     @Override
     public Object intercept(Object obj, Method method, Object[] args, MethodProxy methodProxy) throws Throwable {
-        TransactionStatus status = txManager.getTransaction();
+        TransactionStatus status = txManager.getTransaction(findPropagation(method));
         Object result;
 
         try {
@@ -30,6 +32,15 @@ public class TransactionInterceptor implements MethodInterceptor {
         }
         txManager.commit(status);
         return result;
+    }
+
+    private Propagation findPropagation(Method method) {
+        Transactional transactional = method.getAnnotation(Transactional.class);
+        if (transactional == null) {
+            transactional = target.getClass().getAnnotation(Transactional.class);
+        }
+
+        return transactional.propagation();
     }
 
     private void rollbackOnException(TransactionStatus status, Throwable originException) {

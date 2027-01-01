@@ -26,9 +26,15 @@ public class MemberService {
     }
 
     @Transactional
-    public void join(String memberId) {
+    public void join(String memberId, String recommenderId) {
         memberRepository.save(new Member(memberId, 0));
         pointService.grant(memberId, 100);
+
+        try {
+            pointService.grantToRecommender(recommenderId, 100);
+        } catch (Exception e) {
+            // 추천인 포인트 지급 실패는 무시하고 가입은 진행시킨다.
+        }
     }
 
 }

@@ -72,7 +72,26 @@ class MemberServiceTest {
     @Test
     @DisplayName("가입하면 축하 포인트 100점이 지급된다.")
     void join() {
-        memberService.join("memberA");
+        memberService.join("memberA", "recommender");
+
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("추천인을 입력하면 추천인에게도 100점이 지급된다.")
+    void joinWithRecommender() {
+        memberRepository.save(new Member("recommender", 0));
+
+        memberService.join("memberA", "recommender");
+
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
+        assertThat(memberRepository.findByMemberId("recommender").getMoney()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("추천인 포인트 지급이 실패해도 가입은 성공한다.")
+    void joinWithRecommenderFails() {
+        memberService.join("memberA", "noRecommender");
 
         assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
     }

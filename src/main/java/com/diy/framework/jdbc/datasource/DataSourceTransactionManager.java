@@ -4,6 +4,7 @@ import com.diy.framework.jdbc.DataAccessException;
 import com.diy.framework.tx.PlatformTransactionManager;
 import com.diy.framework.tx.TransactionStatus;
 import com.diy.framework.tx.UnexpectedRollbackException;
+import com.diy.framework.tx.annotation.Propagation;
 import com.diy.framework.tx.support.TransactionSynchronizationManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,13 +19,16 @@ public class DataSourceTransactionManager implements PlatformTransactionManager 
     private final DataSource dataSource;
 
     @Override
-    public TransactionStatus getTransaction() {
+    public TransactionStatus getTransaction(Propagation propagation) {
         final ConnectionHolder existing = (ConnectionHolder) TransactionSynchronizationManager.getResource(dataSource);
-        if (existing != null) {
-            return new DataSourceTransactionStatus(existing, false); // 참여
+        if (existing == null) {
+            return begin(null);
         }
 
-        return begin(); // 새로 시작
+        return switch (propagation) {
+            case REQUIRED -> new DataSourceTransactionStatus(existing, false, null); // 참여
+            case REQUIRES_NEW -> suspendAndBegin(existing); // 새로 시작
+        };
     }
 
     @Override
@@ -69,19 +73,29 @@ public class DataSourceTransactionManager implements PlatformTransactionManager 
         }
     }
 
-    private TransactionStatus begin() {
+    private TransactionStatus begin(ConnectionHolder suspended) {
         final Connection con = obtainConnection();
 
         try {
             con.setAutoCommit(false);
             final ConnectionHolder holder = new ConnectionHolder(con);
             TransactionSynchronizationManager.bindResource(dataSource, holder);
-            return new DataSourceTransactionStatus(holder, true);
+            return new DataSourceTransactionStatus(holder, true, suspended);
         } catch (SQLException e) {
             closeConnection(con);
             throw new DataAccessException("트랜잭션을 시작하지 못했습니다.", e);
         } catch (RuntimeException e) {
             closeConnection(con);
+            throw e;
+        }
+    }
+
+    private TransactionStatus suspendAndBegin(ConnectionHolder existing) {
+        TransactionSynchronizationManager.unbindResource(dataSource);
+        try {
+            return begin(existing);
+        } catch (RuntimeException | Error e) {
+            TransactionSynchronizationManager.bindResource(dataSource, existing);
             throw e;
         }
     }
@@ -101,8 +115,10 @@ public class DataSourceTransactionManager implements PlatformTransactionManager 
     private void cleanup(DataSourceTransactionStatus txStatus) {
         txStatus.markCompleted();
         TransactionSynchronizationManager.unbindResource(dataSource);
+        if (txStatus.getSuspended() != null) {
+            TransactionSynchronizationManager.bindResource(dataSource, txStatus.getSuspended());
+        }
         closeConnection(txStatus.getHolder().getConnection());
-
     }
 
     private Connection obtainConnection() {
