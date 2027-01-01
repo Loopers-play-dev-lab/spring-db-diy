@@ -2,21 +2,16 @@ package com.diy.app.service;
 
 import com.diy.app.domain.Member;
 import com.diy.app.repository.MemberRepository;
+import com.diy.framework.context.ApplicationContext;
 import com.diy.framework.jdbc.TestSchema;
-import com.diy.framework.jdbc.core.JdbcTemplate;
-import com.diy.framework.jdbc.core.NamedParameterJdbcTemplate;
-import com.diy.framework.jdbc.datasource.ConnectionPool;
 import com.diy.framework.jdbc.datasource.DataSource;
-import com.diy.framework.jdbc.datasource.DataSourceTransactionManager;
 import com.diy.framework.tx.support.TransactionSynchronizationManager;
-import com.diy.framework.tx.support.TransactionTemplate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 
-import static com.diy.framework.jdbc.TestDbConst.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -28,9 +23,12 @@ class MemberServiceTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        dataSource = new ConnectionPool(H2_URL, H2_USERNAME, H2_PASSWORD, 1);
-        memberRepository = new MemberRepository(new NamedParameterJdbcTemplate(new JdbcTemplate(dataSource)));
-        memberService = new MemberService(new TransactionTemplate(new DataSourceTransactionManager(dataSource)), memberRepository);
+        ApplicationContext context = new ApplicationContext("com.diy.app");
+        context.initialize();
+
+        dataSource = context.getBean(DataSource.class);
+        memberRepository = context.getBean(MemberRepository.class);
+        memberService = context.getBean(MemberService.class);
 
         TestSchema.reset(dataSource);
     }
@@ -62,5 +60,39 @@ class MemberServiceTest {
         assertThat(memberRepository.findByMemberId("ex").getMoney()).isEqualTo(10000);
 
         assertThat(TransactionSynchronizationManager.getResource(dataSource)).isNull();
+    }
+
+    @Test
+    @DisplayName("@Transactional이 있는 빈은 프록시로 등록된다.")
+    void registeredAsProxy() {
+        assertThat(memberService.getClass()).isNotEqualTo(MemberService.class);
+        assertThat(memberService.getClass().getSuperclass()).isEqualTo(MemberService.class);
+    }
+
+    @Test
+    @DisplayName("가입하면 축하 포인트 100점이 지급된다.")
+    void join() {
+        memberService.join("memberA", "recommender");
+
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("추천인을 입력하면 추천인에게도 100점이 지급된다.")
+    void joinWithRecommender() {
+        memberRepository.save(new Member("recommender", 0));
+
+        memberService.join("memberA", "recommender");
+
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
+        assertThat(memberRepository.findByMemberId("recommender").getMoney()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("추천인 포인트 지급이 실패해도 가입은 성공한다.")
+    void joinWithRecommenderFails() {
+        memberService.join("memberA", "noRecommender");
+
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
     }
 }
