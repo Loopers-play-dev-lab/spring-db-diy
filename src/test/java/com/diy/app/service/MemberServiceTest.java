@@ -11,7 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
-import java.util.NoSuchElementException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -70,22 +69,11 @@ class MemberServiceTest {
         assertThat(memberService.getClass().getSuperclass()).isEqualTo(MemberService.class);
     }
 
-//    @Test
-//    @DisplayName("가입하면 축하 포인트 100점이 지급된다.")
-//    void join() {
-//        memberService.join("memberA");
-//
-//        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
-//    }
-
     @Test
-    @DisplayName("트랜잭션 안에서 다른 트랜잭션을 시작하면 예외가 발생하고 가입이 롤백된다.")
-    void joinFailWithNestedTransaction() {
-        assertThatThrownBy(() -> memberService.join("memberA"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("이미 현재 스레드에 트랜잭션 리소스가 바인딩되어 있습니다.");
+    @DisplayName("가입하면 축하 포인트 100점이 지급된다.")
+    void join() {
+        memberService.join("memberA");
 
-        assertThatThrownBy(() -> memberRepository.findByMemberId("memberA"))
-                .isInstanceOf(NoSuchElementException.class);
+        assertThat(memberRepository.findByMemberId("memberA").getMoney()).isEqualTo(100);
     }
 }
