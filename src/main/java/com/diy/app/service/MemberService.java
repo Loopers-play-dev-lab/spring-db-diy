@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final PointService pointService;
 
     @Transactional
     public void transfer(String fromId, String toId, int money) {
@@ -22,6 +23,12 @@ public class MemberService {
             throw new IllegalStateException("이체 중 예외가 발생했습니다.");
         }
         memberRepository.update(toMember.getMemberId(), toMember.getMoney() + money);
+    }
+
+    @Transactional
+    public void join(String memberId) {
+        memberRepository.save(new Member(memberId, 0));
+        pointService.grant(memberId, 100);
     }
 
 }
